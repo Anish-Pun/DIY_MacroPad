@@ -1,14 +1,8 @@
 #pragma once
 
-// Matrix dimensions
-#define MATRIX_ROWS 4
-#define MATRIX_COLS 4
-
-// Row GPIO pins (outputs, driven LOW during scan)
-const uint8_t ROW_PINS[MATRIX_ROWS] = {32, 33, 25, 26};
-
-// Column GPIO pins (inputs with pull-up)
-const uint8_t COL_PINS[MATRIX_COLS] = {13, 14, 27, 15};
+// Individual switch GPIOs (pin to GND)
+#define NUM_SWITCHES 6
+const uint8_t SWITCH_PINS[NUM_SWITCHES] = {33, 32, 25, 26, 27, 14};
 
 // Debounce time in milliseconds
 #define DEBOUNCE_MS 10
