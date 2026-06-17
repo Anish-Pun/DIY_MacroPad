@@ -7,3 +7,5 @@
 .vscode/ipch
 __pycache__
 *.pyc
+.agentlog.md
+.vscode/settings.json
