@@ -1,21 +1,21 @@
 #include <Arduino.h>
+#include "matrix.h"
 
-const int KEY_PIN = 33;
-
-void setup() {
-  Serial.begin(115200);
-  pinMode(KEY_PIN, INPUT_PULLUP);
+void on_key_event(uint8_t row, uint8_t col, bool pressed) {
+    Serial.print(pressed ? "DOWN" : "UP  ");
+    Serial.print("  row=");
+    Serial.print(row);
+    Serial.print("  col=");
+    Serial.println(col);
 }
 
-int lastState = HIGH;
+void setup() {
+    Serial.begin(115200);
+    matrix_init();
+    matrix_set_callback(on_key_event);
+    Serial.println("MacroPad ready");
+}
 
 void loop() {
-  int currentState = digitalRead(KEY_PIN);
-  if (currentState == LOW && lastState == HIGH) {
-    Serial.println("Key pressed");
-  } else if (currentState == HIGH && lastState == LOW) {
-    Serial.println("Key released");
-  }
-  lastState = currentState;
-  delay(50);
+    matrix_scan();
 }
