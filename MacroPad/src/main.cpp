@@ -7,11 +7,15 @@ void setup() {
   pinMode(KEY_PIN, INPUT_PULLUP);
 }
 
+int lastState = HIGH;
+
 void loop() {
-  if (digitalRead(KEY_PIN) == LOW) {
+  int currentState = digitalRead(KEY_PIN);
+  if (currentState == LOW && lastState == HIGH) {
     Serial.println("Key pressed");
-  } else {
+  } else if (currentState == HIGH && lastState == LOW) {
     Serial.println("Key released");
   }
+  lastState = currentState;
   delay(50);
 }
