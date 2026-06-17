@@ -49,6 +49,3 @@ Edit `src/config.h` (or equivalent) to set your GPIO-to-switch matrix mapping. D
 | C2  | GPIO27   |
 | C3  | GPIO15   |
 
-## License
-
-MIT

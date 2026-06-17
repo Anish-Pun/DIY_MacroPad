@@ -2,6 +2,7 @@
 #include "config.h"
 #include "ble.h"
 #include "actions.h"
+#include "web_config.h"
 
 static BleHid ble_hid;
 static SwitchActions actions(ble_hid);
@@ -20,10 +21,13 @@ void setup() {
     }
 
     ble_hid.begin();
+    web_config_init();
     Serial.println("MacroPad ready");
 }
 
 void loop() {
+    web_config_handle_client();
+
     unsigned long now = millis();
     if (now - last_scan_ms < SCAN_INTERVAL_MS) return;
     last_scan_ms = now;
