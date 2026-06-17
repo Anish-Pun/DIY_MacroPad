@@ -1,5 +1,7 @@
 #include <Arduino.h>
 
+#define KEY_PIN 33
+
 const int KEY_PIN = 33;
 
 void setup() {
