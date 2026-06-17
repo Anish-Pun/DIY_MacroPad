@@ -21,6 +21,7 @@ public:
     void send_key_down(uint8_t modifier, uint8_t key_code);
     void send_key_up();
     void send_keypress(uint8_t modifier, uint8_t key_code);
+    void send_string(const char* text);
 
 private:
     BleConfig config_;

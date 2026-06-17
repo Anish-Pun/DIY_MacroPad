@@ -30,3 +30,7 @@ void BleHid::send_keypress(uint8_t modifier, uint8_t key_code) {
     delay(10);
     send_key_up();
 }
+
+void BleHid::send_string(const char* text) {
+    keyboard_.print(text);
+}
