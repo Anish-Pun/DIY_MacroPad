@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include "web_config.h"
+#include "wifi_config.h"
 
 static const char* AP_SSID = "MacroPad-Config";
 static const char* AP_PASS = "12345678";
@@ -165,8 +166,32 @@ static void handle_api_options() {
 void web_config_init() {
     for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
 
-    WiFi.mode(WIFI_AP);
-    WiFi.softAP(AP_SSID, AP_PASS);
+    // Try home WiFi first
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
+    Serial.print("Connecting to ");
+    Serial.print(WIFI_SSID);
+    int attempts = 0;
+    while (WiFi.status() != WL_CONNECTED && attempts < 40) {
+        delay(500);
+        Serial.print(".");
+        attempts++;
+    }
+
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.println("\nWiFi connected");
+        Serial.print("IP: http://");
+        Serial.println(WiFi.localIP());
+    } else {
+        // Fallback to AP mode
+        Serial.println("\nSTA failed — starting AP");
+        WiFi.mode(WIFI_AP);
+        WiFi.softAP(AP_SSID, AP_PASS);
+        Serial.print("AP SSID: ");
+        Serial.println(AP_SSID);
+        Serial.print("AP IP: http://");
+        Serial.println(WiFi.softAPIP());
+    }
 
     server.on("/", handle_root);
     server.on("/save", HTTP_POST, handle_save);
@@ -174,11 +199,7 @@ void web_config_init() {
     server.on("/api/keymap", HTTP_POST, handle_api_save);
     server.on("/api/keymap", HTTP_OPTIONS, handle_api_options);
     server.begin();
-
-    Serial.print("WiFi AP: ");
-    Serial.println(AP_SSID);
-    Serial.print("Open http://");
-    Serial.println(WiFi.softAPIP());
+    Serial.println("Web server started");
 }
 
 void web_config_handle_client() {

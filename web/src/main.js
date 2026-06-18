@@ -1,6 +1,7 @@
 import './style.css'
 
-const API_BASE = 'http://192.168.4.1'
+const ESP32_IP = import.meta.env.VITE_ESP32_IP || '192.168.4.1'
+const API_BASE = `http://${ESP32_IP}`
 
 const MODIFIERS = [
   { label: 'None', value: 0 },
