@@ -1,8 +1,8 @@
 export const ACTION_TYPES = [
   { id: 'keyboard', label: 'Keyboard', icon: 'Keyboard' },
   { id: 'media', label: 'Media', icon: 'Disc3' },
-  { id: 'text', label: 'Text Macro', icon: 'TextCursorInput' },
-  { id: 'app', label: 'Launch App', icon: 'Terminal' },
+  { id: 'text', label: 'Text', icon: 'TextCursorInput' },
+  { id: 'app', label: 'App', icon: 'Terminal' },
   { id: 'discord', label: 'Discord', icon: 'Headphones' },
 ]
 

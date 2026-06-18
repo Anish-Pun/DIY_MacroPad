@@ -11,12 +11,16 @@ export function openActionEditor(index, keymap) {
   overlay.innerHTML = `
     <div class="modal">
       <div class="modal-header">
-        <h2>Edit Switch #${index}</h2>
+        <div class="modal-header-left">
+          <span class="modal-chip">SW${index}</span>
+          <h2>Assign Action</h2>
+        </div>
         <button class="modal-close" id="modalClose">
           <i data-lucide="X" width="14" height="14"></i>
         </button>
       </div>
-      <div class="modal-body">
+
+      <div class="modal-tabs-wrap">
         <div class="action-tabs" id="actionTabs">
           ${ACTION_TYPES.map((t, i) => `
             <button class="action-tab${i === 0 ? ' active' : ''}" data-tab="${t.id}">
@@ -25,9 +29,11 @@ export function openActionEditor(index, keymap) {
             </button>
           `).join('')}
         </div>
+      </div>
+
+      <div class="modal-body">
 
         <div class="action-panel active" data-panel="keyboard">
-          <p>Assign a keyboard shortcut</p>
           <div class="modal-field">
             <label>Modifier</label>
             <select id="editMod">
@@ -43,7 +49,6 @@ export function openActionEditor(index, keymap) {
         </div>
 
         <div class="action-panel" data-panel="media">
-          <p>Assign a multimedia key</p>
           <div class="modal-field">
             <label>Action</label>
             <select id="editMedia">
@@ -52,34 +57,41 @@ export function openActionEditor(index, keymap) {
               ).join('')}
             </select>
           </div>
-          <p style="font-size:11px;color:var(--text-dim);margin-top:4px">Media keys require firmware support (coming soon).</p>
+          <p class="modal-note">Media keys require firmware support (coming soon).</p>
         </div>
 
         <div class="action-panel" data-panel="text">
-          <div class="coming-soon">
-            <i data-lucide="TextCursorInput" width="32" height="32"></i>
-            <p>Text macros coming soon</p>
+          <div class="placeholder-panel">
+            <i data-lucide="TextCursorInput" width="36" height="36"></i>
+            <span class="placeholder-title">Text Macros</span>
+            <span class="placeholder-desc">Type pre-defined text with a single press</span>
+            <span class="placeholder-badge">Coming Soon</span>
           </div>
         </div>
 
         <div class="action-panel" data-panel="app">
-          <div class="coming-soon">
-            <i data-lucide="Terminal" width="32" height="32"></i>
-            <p>Application launching coming soon</p>
+          <div class="placeholder-panel">
+            <i data-lucide="Terminal" width="36" height="36"></i>
+            <span class="placeholder-title">Launch Applications</span>
+            <span class="placeholder-desc">Open apps like Chrome, Figma, or Spotify</span>
+            <span class="placeholder-badge">Coming Soon</span>
           </div>
         </div>
 
         <div class="action-panel" data-panel="discord">
-          <div class="coming-soon">
-            <i data-lucide="Headphones" width="32" height="32"></i>
-            <p>Discord integration coming soon</p>
+          <div class="placeholder-panel">
+            <i data-lucide="Headphones" width="36" height="36"></i>
+            <span class="placeholder-title">Discord Actions</span>
+            <span class="placeholder-desc">Mute, deafen, push-to-talk, and more</span>
+            <span class="placeholder-badge">Coming Soon</span>
           </div>
         </div>
+
       </div>
+
       <div class="modal-footer">
         <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
         <button class="btn btn-primary" id="applyBtn">
-          <i data-lucide="Check" width="14" height="14"></i>
           Apply
         </button>
       </div>
