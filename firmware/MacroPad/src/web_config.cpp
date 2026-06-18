@@ -1,11 +1,35 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <Preferences.h>
 #include "web_config.h"
 #include "wifi_config.h"
 
 static WebServer server(80);
+static Preferences prefs;
 static KeyAction g_keymap[NUM_SWITCHES];
+
+static const char* NVS_NS = "macropad";
+static const char* NVS_KEY = "keymap";
+
+static void save_to_nvs() {
+  prefs.begin(NVS_NS, false);
+  prefs.putBytes(NVS_KEY, g_keymap, sizeof(g_keymap));
+  prefs.end();
+  Serial.println("Keymap saved to NVS");
+}
+
+static void load_from_nvs() {
+  prefs.begin(NVS_NS, true);
+  size_t sz = prefs.getBytesLength(NVS_KEY);
+  if (sz == sizeof(g_keymap)) {
+    prefs.getBytes(NVS_KEY, g_keymap, sizeof(g_keymap));
+    Serial.println("Keymap loaded from NVS");
+  } else {
+    Serial.println("No saved keymap in NVS, using defaults");
+  }
+  prefs.end();
+}
 
 static void send_cors() {
   server.sendHeader("Access-Control-Allow-Origin", "*");
@@ -108,6 +132,7 @@ static void handle_save() {
             g_keymap[i].key_code = (uint8_t)ka.toInt();
         }
     }
+    save_to_nvs();
 
     String page = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">"
         "<meta name=\"viewport\" content=\"width=device-width\">"
@@ -183,6 +208,7 @@ static void handle_api_save() {
 
     pos = (k > m ? k : m) + 1;
   }
+  save_to_nvs();
   server.send(200, "application/json", "{\"status\":\"ok\"}");
 }
 
@@ -193,6 +219,7 @@ static void handle_api_options() {
 
 void web_config_init() {
     for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
+    load_from_nvs();
 
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -240,5 +267,6 @@ void web_config_set_action(size_t index, uint8_t modifier, uint8_t key_code, con
         } else {
             g_keymap[index].icon[0] = '\0';
         }
+        save_to_nvs();
     }
 }
