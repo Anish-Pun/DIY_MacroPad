@@ -1,6 +1,6 @@
 import { KEYS } from '../core/constants.js'
 
-const POSITION_ICONS = ['Globe', 'Music', 'Camera', 'MessageCircle', 'Play', 'Zap']
+const POSITION_ICONS = ['VolumeX', 'Volume2', 'Volume1', 'Globe', 'Headphones', 'Zap']
 
 const APP_ICONS = {
   1: 'Volume2',
