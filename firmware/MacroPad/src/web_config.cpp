@@ -4,9 +4,6 @@
 #include "web_config.h"
 #include "wifi_config.h"
 
-static const char* AP_SSID = "MacroPad-Config";
-static const char* AP_PASS = "12345678";
-
 static WebServer server(80);
 static KeyAction g_keymap[NUM_SWITCHES];
 
@@ -166,7 +163,6 @@ static void handle_api_options() {
 void web_config_init() {
     for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
 
-    // Try home WiFi first
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     Serial.print("Connecting to ");
@@ -183,14 +179,7 @@ void web_config_init() {
         Serial.print("IP: http://");
         Serial.println(WiFi.localIP());
     } else {
-        // Fallback to AP mode
-        Serial.println("\nSTA failed — starting AP");
-        WiFi.mode(WIFI_AP);
-        WiFi.softAP(AP_SSID, AP_PASS);
-        Serial.print("AP SSID: ");
-        Serial.println(AP_SSID);
-        Serial.print("AP IP: http://");
-        Serial.println(WiFi.softAPIP());
+        Serial.println("\nWiFi connection failed — check wifi_config.h");
     }
 
     server.on("/", handle_root);
