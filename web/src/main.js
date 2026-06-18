@@ -1,60 +1,162 @@
 import './style.css'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import { setupCounter } from './counter.js'
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const API_BASE = 'http://192.168.4.1'
 
-<div class="ticks"></div>
+const MODIFIERS = [
+  { label: 'None', value: 0 },
+  { label: 'Win', value: 0x83 },
+  { label: 'Ctrl', value: 0x80 },
+  { label: 'Shift', value: 0x81 },
+  { label: 'Alt', value: 0x82 },
+]
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const KEYS = [
+  ...[...Array(26)].map((_, i) => ({ label: String.fromCharCode(65 + i), value: 65 + i })),
+  ...[...Array(10)].map((_, i) => ({ label: String(i), value: 48 + i })),
+  { label: 'Enter', value: 0xB0 },
+  { label: 'Tab', value: 0xB3 },
+  { label: 'Esc', value: 0xB1 },
+  { label: 'Bksp', value: 0xB2 },
+  { label: 'Space', value: 0x20 },
+  { label: 'Del', value: 0xD4 },
+  ...[...Array(12)].map((_, i) => ({ label: `F${i + 1}`, value: 0xC2 + i })),
+]
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+function findMod(value) {
+  return MODIFIERS.findIndex(m => m.value === value)
+}
 
-setupCounter(document.querySelector('#counter'))
+function findKey(value) {
+  return KEYS.findIndex(k => k.value === value)
+}
+
+function opts(list, selected) {
+  return list.map((item, i) =>
+    `<option value="${i}"${i === selected ? ' selected' : ''}>${item.label}</option>`
+  ).join('')
+}
+
+let keymap = []
+let espIp = API_BASE
+
+async function api(method, path, body) {
+  const opts = { method, headers: {} }
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json'
+    opts.body = JSON.stringify(body)
+  }
+  const res = await fetch(`${espIp}${path}`, opts)
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  return res.json()
+}
+
+async function fetchKeymap() {
+  const data = await api('GET', '/api/keymap')
+  return data.switches || data || []
+}
+
+async function saveKeymap() {
+  const data = { switches: keymap.map(s => ({ mod: s.mod, key: s.key })) }
+  await api('POST', '/api/keymap', data)
+}
+
+function render() {
+  const app = document.getElementById('app')
+
+  if (!keymap.length) {
+    app.innerHTML = `<div class="empty-state"><h2>MacroPad</h2><p>Connect to the MacroPad-Config WiFi and refresh.</p></div>`
+    return
+  }
+
+  app.innerHTML = `
+    <div class="header">
+      <h1>MacroPad</h1>
+      <div class="status">
+        <span class="status-dot connected" id="statusDot"></span>
+        <span id="statusText">Connected</span>
+      </div>
+    </div>
+    <div class="switch-list">
+      ${keymap.map((sw, i) => `
+        <div class="switch-card" data-index="${i}">
+          <div class="switch-label">
+            <span class="switch-index">${i}</span>
+            <span class="switch-pin">GP${sw.pin}</span>
+          </div>
+          <div class="switch-controls">
+            <select data-role="mod" data-index="${i}">
+              ${opts(MODIFIERS, findMod(sw.mod))}
+            </select>
+            <select data-role="key" data-index="${i}">
+              ${opts(KEYS, findKey(sw.key))}
+            </select>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+      <button class="btn btn-secondary" id="resetBtn">Reset</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  `
+
+  attachEvents()
+}
+
+function attachEvents() {
+  document.querySelectorAll('select[data-role="mod"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const i = parseInt(el.dataset.index)
+      keymap[i].mod = MODIFIERS[parseInt(el.value)].value
+    })
+  })
+
+  document.querySelectorAll('select[data-role="key"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const i = parseInt(el.dataset.index)
+      keymap[i].key = KEYS[parseInt(el.value)].value
+    })
+  })
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('saveBtn')
+    btn.disabled = true
+    btn.textContent = 'Saving...'
+    try {
+      await saveKeymap()
+      showToast('Saved', 'success')
+    } catch (e) {
+      showToast('Save failed: ' + e.message, 'error')
+    }
+    btn.disabled = false
+    btn.textContent = 'Save'
+  })
+
+  document.getElementById('resetBtn').addEventListener('click', () => load())
+}
+
+function showToast(msg, type) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.className = 'toast ' + type + ' show'
+  setTimeout(() => el.classList.remove('show'), 2000)
+}
+
+async function load() {
+  try {
+    const data = await fetchKeymap()
+    keymap = data
+    render()
+  } catch (e) {
+    document.getElementById('app').innerHTML = `
+      <div class="empty-state">
+        <h2>Cannot connect</h2>
+        <p>Make sure you're connected to the MacroPad-Config WiFi.<br>
+        <button class="btn btn-primary" onclick="location.reload()" style="margin-top:16px">Retry</button></p>
+      </div>
+    `
+  }
+}
+
+load()

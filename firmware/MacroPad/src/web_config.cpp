@@ -9,6 +9,12 @@ static const char* AP_PASS = "12345678";
 static WebServer server(80);
 static KeyAction g_keymap[NUM_SWITCHES];
 
+static void send_cors() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+}
+
 static const char* MOD_LABELS[] = {"None", "Win", "Ctrl", "Shift", "Alt"};
 static const uint8_t MOD_VALS[]   = {0, KEY_LEFT_GUI, KEY_LEFT_CTRL, KEY_LEFT_SHIFT, KEY_LEFT_ALT};
 
@@ -115,6 +121,47 @@ static void handle_save() {
     server.send(200, "text/html", page);
 }
 
+static void handle_api_get() {
+  send_cors();
+  String json = "{\"switches\":[";
+  for (size_t i = 0; i < NUM_SWITCHES; i++) {
+    if (i > 0) json += ",";
+    json += "{\"index\":" + String(i)
+         + ",\"pin\":" + String(SWITCH_PINS[i])
+         + ",\"mod\":" + String(g_keymap[i].modifier)
+         + ",\"key\":" + String(g_keymap[i].key_code)
+         + "}";
+  }
+  json += "]}";
+  server.send(200, "application/json", json);
+}
+
+static void handle_api_save() {
+  send_cors();
+  if (!server.hasArg("plain")) {
+    server.send(400, "application/json", "{\"error\":\"no body\"}");
+    return;
+  }
+  String body = server.arg("plain");
+  int pos = 0;
+  for (size_t i = 0; i < NUM_SWITCHES; i++) {
+    int m = body.indexOf("\"mod\":", pos);
+    int k = body.indexOf("\"key\":", pos);
+    if (m < 0 || k < 0) break;
+    int mod_val = body.substring(m + 6).toInt();
+    int key_val = body.substring(k + 6).toInt();
+    g_keymap[i].modifier = (uint8_t)mod_val;
+    g_keymap[i].key_code = (uint8_t)key_val;
+    pos = (k > m ? k : m) + 1;
+  }
+  server.send(200, "application/json", "{\"status\":\"ok\"}");
+}
+
+static void handle_api_options() {
+  send_cors();
+  server.send(204);
+}
+
 void web_config_init() {
     for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
 
@@ -123,6 +170,9 @@ void web_config_init() {
 
     server.on("/", handle_root);
     server.on("/save", HTTP_POST, handle_save);
+    server.on("/api/keymap", HTTP_GET, handle_api_get);
+    server.on("/api/keymap", HTTP_POST, handle_api_save);
+    server.on("/api/keymap", HTTP_OPTIONS, handle_api_options);
     server.begin();
 
     Serial.print("WiFi AP: ");
