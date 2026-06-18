@@ -61,7 +61,7 @@ function renderDashboard(keymap) {
 async function save(keymap) {
   const btn = document.getElementById('saveBtn')
   btn.disabled = true
-  btn.innerHTML = '<i data-lucide="loader" width="14" height="14" class="spinning"></i> Saving…'
+  btn.innerHTML = '<i data-lucide="Loader" width="14" height="14" class="spinning"></i> Saving…'
   Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
   try {
     const data = keymap.map(s => ({ mod: s.mod, key: s.key }))
@@ -71,6 +71,6 @@ async function save(keymap) {
     showToast('Save failed: ' + e.message, 'error')
   }
   btn.disabled = false
-  btn.innerHTML = '<i data-lucide="save" width="14" height="14"></i> Save to ESP32'
+  btn.innerHTML = '<i data-lucide="Save" width="14" height="14"></i> Save to ESP32'
   Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
 }

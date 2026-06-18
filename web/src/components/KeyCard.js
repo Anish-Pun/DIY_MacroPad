@@ -1,28 +1,28 @@
 import { KEYS } from '../core/constants.js'
 
 const APP_ICONS = {
-  1: 'volume-2',
-  2: 'volume-1',
-  4: 'volume-x',
-  8: 'play',
-  16: 'skip-forward',
-  32: 'skip-back',
-  64: 'square',
-  0x20: 'space',
-  0xB0: 'corner-down-left',
-  0xB1: 'x-circle',
-  0xB2: 'delete',
-  0xB3: 'arrow-right-to-line',
-  0xD4: 'trash-2',
+  1: 'Volume2',
+  2: 'Volume1',
+  4: 'VolumeX',
+  8: 'Play',
+  16: 'SkipForward',
+  32: 'SkipBack',
+  64: 'Square',
+  0x20: 'Space',
+  0xB0: 'CornerDownLeft',
+  0xB1: 'XCircle',
+  0xB2: 'Delete',
+  0xB3: 'ArrowRightToLine',
+  0xD4: 'Trash2',
 }
 
 function appIcon(value) {
-  if (!value || value === 0) return 'plus'
+  if (!value || value === 0) return 'Plus'
   if (APP_ICONS[value]) return APP_ICONS[value]
-  if (value >= 0xC2 && value <= 0xCD) return 'function-square'
-  if (value >= 65 && value <= 90) return 'text-cursor-input'
-  if (value >= 48 && value <= 57) return 'hash'
-  return 'keyboard'
+  if (value >= 0xC2 && value <= 0xCD) return 'FunctionSquare'
+  if (value >= 65 && value <= 90) return 'TextCursorInput'
+  if (value >= 48 && value <= 57) return 'Hash'
+  return 'Keyboard'
 }
 
 function keyLabel(value) {

@@ -13,7 +13,7 @@ export function openActionEditor(index, keymap) {
       <div class="modal-header">
         <h2>Edit Switch #${index}</h2>
         <button class="modal-close" id="modalClose">
-          <i data-lucide="x" width="14" height="14"></i>
+          <i data-lucide="X" width="14" height="14"></i>
         </button>
       </div>
       <div class="modal-body">
@@ -57,21 +57,21 @@ export function openActionEditor(index, keymap) {
 
         <div class="action-panel" data-panel="text">
           <div class="coming-soon">
-            <i data-lucide="text-cursor-input" width="32" height="32"></i>
+            <i data-lucide="TextCursorInput" width="32" height="32"></i>
             <p>Text macros coming soon</p>
           </div>
         </div>
 
         <div class="action-panel" data-panel="app">
           <div class="coming-soon">
-            <i data-lucide="terminal" width="32" height="32"></i>
+            <i data-lucide="Terminal" width="32" height="32"></i>
             <p>Application launching coming soon</p>
           </div>
         </div>
 
         <div class="action-panel" data-panel="discord">
           <div class="coming-soon">
-            <i data-lucide="headphones" width="32" height="32"></i>
+            <i data-lucide="Headphones" width="32" height="32"></i>
             <p>Discord integration coming soon</p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function openActionEditor(index, keymap) {
       <div class="modal-footer">
         <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
         <button class="btn btn-primary" id="applyBtn">
-          <i data-lucide="check" width="14" height="14"></i>
+          <i data-lucide="Check" width="14" height="14"></i>
           Apply
         </button>
       </div>

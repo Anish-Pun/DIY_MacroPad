@@ -6,7 +6,7 @@ export function renderSidebar() {
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="sidebar-logo">
-          <i data-lucide="keyboard" width="16" height="16"></i>
+          <i data-lucide="Keyboard" width="16" height="16"></i>
         </div>
         <span class="sidebar-brand-text">MacroPad</span>
       </div>

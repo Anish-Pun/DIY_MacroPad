@@ -1,9 +1,9 @@
 export const ACTION_TYPES = [
-  { id: 'keyboard', label: 'Keyboard', icon: 'keyboard' },
-  { id: 'media', label: 'Media', icon: 'disc-3' },
-  { id: 'text', label: 'Text Macro', icon: 'text-cursor-input' },
-  { id: 'app', label: 'Launch App', icon: 'terminal' },
-  { id: 'discord', label: 'Discord', icon: 'headphones' },
+  { id: 'keyboard', label: 'Keyboard', icon: 'Keyboard' },
+  { id: 'media', label: 'Media', icon: 'Disc3' },
+  { id: 'text', label: 'Text Macro', icon: 'TextCursorInput' },
+  { id: 'app', label: 'Launch App', icon: 'Terminal' },
+  { id: 'discord', label: 'Discord', icon: 'Headphones' },
 ]
 
 export const MODIFIERS = [
@@ -50,9 +50,9 @@ export const SWITCH_COLORS = [
 ]
 
 export const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
-  { id: 'macros', label: 'Macros', icon: 'scroll-text' },
-  { id: 'profiles', label: 'Profiles', icon: 'layers' },
-  { id: 'device', label: 'Device', icon: 'cpu' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
+  { id: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
+  { id: 'macros', label: 'Macros', icon: 'ScrollText' },
+  { id: 'profiles', label: 'Profiles', icon: 'Layers' },
+  { id: 'device', label: 'Device', icon: 'Cpu' },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ]
