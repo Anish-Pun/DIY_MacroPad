@@ -1,4 +1,5 @@
 import { KEYS } from '../core/constants.js'
+import { API_BASE } from '../config.js'
 
 const POSITION_ICONS = ['MicOff', 'Volume2', 'Volume1', 'Globe', 'Headphones', 'Zap']
 
@@ -25,7 +26,12 @@ function keyLabel(value) {
 }
 
 function isImageIcon(icon) {
-  return icon && icon.startsWith('data:image/')
+  return icon && (icon.startsWith('data:image/') || icon.startsWith('/api/icon/'))
+}
+
+function iconSrc(icon) {
+  if (icon.startsWith('/api/icon/')) return API_BASE + icon
+  return icon
 }
 
 export function renderKeyCard(sw, index) {
@@ -39,7 +45,7 @@ export function renderKeyCard(sw, index) {
       <div class="app-tile-inner">
         <div class="app-tile-icon">
           ${isImageIcon(icon)
-            ? `<img src="${icon}" width="40" height="40" alt="">`
+            ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
             : `<i data-lucide="${icon}" width="40" height="40"></i>`}
         </div>
         <span class="app-tile-label">${label}</span>
@@ -68,7 +74,7 @@ export function refreshKeyCard(index, sw) {
 
   const iconWrap = el.querySelector('.app-tile-icon')
   iconWrap.innerHTML = isImageIcon(icon)
-    ? `<img src="${icon}" width="40" height="40" alt="">`
+    ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
     : `<i data-lucide="${icon}" width="40" height="40"></i>`
 
   el.querySelector('.app-tile-label').textContent = label

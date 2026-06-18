@@ -31,6 +31,27 @@ static void load_from_nvs() {
   prefs.end();
 }
 
+static void save_icon_nvs(int idx, const uint8_t* data, size_t len) {
+  String key = "i" + String(idx);
+  prefs.begin(NVS_NS, false);
+  prefs.putBytes(key.c_str(), data, len);
+  prefs.end();
+  Serial.printf("Icon %d saved (%d bytes)\n", idx, len);
+}
+
+static size_t load_icon_nvs(int idx, uint8_t* buf, size_t max_len) {
+  String key = "i" + String(idx);
+  prefs.begin(NVS_NS, true);
+  size_t sz = prefs.getBytesLength(key.c_str());
+  if (sz > 0 && sz <= max_len) {
+    prefs.getBytes(key.c_str(), buf, sz);
+  } else {
+    sz = 0;
+  }
+  prefs.end();
+  return sz;
+}
+
 static void send_cors() {
   server.sendHeader("Access-Control-Allow-Origin", "*");
   server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -212,6 +233,49 @@ static void handle_api_save() {
   server.send(200, "application/json", "{\"status\":\"ok\"}");
 }
 
+static int icon_idx_from_uri() {
+  String u = server.uri();
+  int slash = u.lastIndexOf('/');
+  if (slash < 0) return -1;
+  return u.substring(slash + 1).toInt();
+}
+
+static void handle_api_icon_get() {
+  send_cors();
+  int idx = icon_idx_from_uri();
+  if (idx < 0 || idx >= (int)NUM_SWITCHES) {
+    server.send(404, "text/plain", "bad index");
+    return;
+  }
+  uint8_t buf[2000];
+  size_t sz = load_icon_nvs(idx, buf, sizeof(buf));
+  if (sz == 0) {
+    server.send(404, "text/plain", "no icon");
+    return;
+  }
+  String ct = "image/png";
+  if (sz >= 3 && buf[0] == 0xFF && buf[1] == 0xD8) ct = "image/jpeg";
+  else if (sz >= 6 && buf[0] == 'G' && buf[1] == 'I' && buf[2] == 'F') ct = "image/gif";
+  else if (sz >= 4 && buf[0] == 'R' && buf[1] == 'I' && buf[2] == 'F' && buf[3] == 'F') ct = "image/webp";
+  server.send(200, ct, String((const char*)buf, sz));
+}
+
+static void handle_api_icon_post() {
+  send_cors();
+  if (!server.hasArg("plain")) {
+    server.send(400, "application/json", "{\"error\":\"no body\"}");
+    return;
+  }
+  int idx = icon_idx_from_uri();
+  if (idx < 0 || idx >= (int)NUM_SWITCHES) {
+    server.send(404, "application/json", "{\"error\":\"bad index\"}");
+    return;
+  }
+  String raw = server.arg("plain");
+  save_icon_nvs(idx, (const uint8_t*)raw.c_str(), raw.length());
+  server.send(200, "application/json", "{\"status\":\"ok\"}");
+}
+
 static void handle_api_options() {
   send_cors();
   server.send(204);
@@ -245,6 +309,12 @@ void web_config_init() {
     server.on("/api/keymap", HTTP_GET, handle_api_get);
     server.on("/api/keymap", HTTP_POST, handle_api_save);
     server.on("/api/keymap", HTTP_OPTIONS, handle_api_options);
+    for (size_t i = 0; i < NUM_SWITCHES; i++) {
+      String prefix = "/api/icon/" + String(i);
+      server.on(prefix.c_str(), HTTP_GET, handle_api_icon_get);
+      server.on(prefix.c_str(), HTTP_POST, handle_api_icon_post);
+      server.on(prefix.c_str(), HTTP_OPTIONS, handle_api_options);
+    }
     server.begin();
     Serial.println("Web server started");
 }

@@ -8,20 +8,6 @@ import { showToast } from './components/Toast.js'
 import { renderLoading, renderError } from './components/StateBox.js'
 import * as Lucide from 'lucide'
 
-function lsCustomIcons() {
-  try { return JSON.parse(localStorage.getItem('mp_icons') || '{}') } catch { return {} }
-}
-
-function saveCustomIcons(map) {
-  localStorage.setItem('mp_icons', JSON.stringify(map))
-}
-
-function mergeIcons(fwIcon, idx) {
-  const custom = lsCustomIcons()
-  if (custom[idx]) return custom[idx]
-  return fwIcon || ''
-}
-
 export async function App(root) {
   root.innerHTML = renderLoading()
 
@@ -44,8 +30,6 @@ export async function App(root) {
     root.innerHTML = renderError('No switches received from ESP32.')
     return
   }
-
-  keymap.forEach((sw, i) => { sw.icon = mergeIcons(sw.icon, i) })
 
   renderDashboard(keymap)
   Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
@@ -80,14 +64,8 @@ async function save(keymap) {
   btn.innerHTML = '<i data-lucide="Loader" width="14" height="14" class="spinning"></i> Saving…'
   Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
   try {
-    const custom = {}
-    const fwSwitches = keymap.map((s, i) => {
-      const isImage = s.icon && s.icon.startsWith('data:')
-      if (isImage) custom[i] = s.icon
-      return { mod: s.mod, key: s.key, icon: isImage ? '' : (s.icon || '') }
-    })
-    saveCustomIcons(custom)
-    await saveKeymap(fwSwitches)
+    const data = keymap.map(s => ({ mod: s.mod, key: s.key, icon: s.icon || '' }))
+    await saveKeymap(data)
     showToast('Keymap saved to ESP32', 'success')
   } catch (e) {
     showToast('Save failed: ' + e.message, 'error')
