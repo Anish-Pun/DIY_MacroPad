@@ -1,5 +1,7 @@
 import { KEYS } from '../core/constants.js'
 
+const POSITION_ICONS = ['Globe', 'Music', 'Camera', 'MessageCircle', 'Play', 'Zap']
+
 const APP_ICONS = {
   1: 'Volume2',
   2: 'Volume1',
@@ -32,7 +34,7 @@ function keyLabel(value) {
 
 export function renderKeyCard(sw, index) {
   const isEmpty = !sw.key || sw.key === 0
-  const icon = isEmpty ? 'plus' : appIcon(sw.key)
+  const icon = isEmpty ? 'Plus' : POSITION_ICONS[index]
   const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
 
   return `
@@ -58,7 +60,7 @@ export function refreshKeyCard(index, sw) {
   const el = document.querySelector(`.app-tile[data-index="${index}"]`)
   if (!el) return
   const isEmpty = !sw.key || sw.key === 0
-  const icon = isEmpty ? 'plus' : appIcon(sw.key)
+  const icon = isEmpty ? 'Plus' : POSITION_ICONS[index]
   const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
   el.className = `app-tile ${isEmpty ? 'empty' : ''}`
   const iconEl = el.querySelector('[data-lucide]')
