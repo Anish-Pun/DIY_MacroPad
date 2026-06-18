@@ -17,6 +17,12 @@ const ICON_SETS = [
   'Coffee', 'Rocket', 'Target', 'Award', 'Trophy',
 ]
 
+const APP_ICONS = [
+  { id: 'discord', label: 'Discord' },
+  { id: 'chrome', label: 'Chrome' },
+  { id: 'spotify', label: 'Spotify' },
+]
+
 export function openActionEditor(index, keymap) {
   const sw = keymap[index]
   const currentIcon = sw.icon || ''
@@ -111,7 +117,9 @@ export function openActionEditor(index, keymap) {
             <div class="icon-preview" id="iconPreview">
               ${currentIcon.startsWith('data:image/')
                 ? `<img src="${currentIcon}" width="36" height="36" alt="">`
-                : `<i data-lucide="${currentIcon || 'Image'}" width="36" height="36"></i>`}
+                : currentIcon.startsWith('app:')
+                  ? `<img src="/icons/${currentIcon.slice(4)}.svg" width="36" height="36" alt="">`
+                  : `<i data-lucide="${currentIcon || 'Image'}" width="36" height="36"></i>`}
             </div>
             <div class="icon-picker-btns">
               <button class="btn btn-secondary btn-sm" id="pickIconBtn">Choose Icon</button>
@@ -126,6 +134,16 @@ export function openActionEditor(index, keymap) {
                 <i data-lucide="${name}" width="20" height="20"></i>
               </button>
             `).join('')}
+          </div>
+
+          <div class="icon-section-label" style="margin-top:12px">App Icons</div>
+          <div class="icon-grid" style="display:grid">
+            ${APP_ICONS.map(a => {
+              const ref = 'app:' + a.id
+              return `<button class="icon-option${currentIcon === ref ? ' selected' : ''}" data-icon="${ref}">
+                <img src="/icons/${a.id}.svg" width="20" height="20" alt="${a.label}">
+              </button>`
+            }).join('')}
           </div>
         </div>
 
@@ -227,6 +245,8 @@ function attachModalEvents(overlay, index, keymap) {
       preview.innerHTML = '<i data-lucide="Image" width="36" height="36"></i>'
     } else if (icon.startsWith('data:image/')) {
       preview.innerHTML = `<img src="${icon}" width="36" height="36" alt="">`
+    } else if (icon.startsWith('app:')) {
+      preview.innerHTML = `<img src="/icons/${icon.slice(4)}.svg" width="36" height="36" alt="">`
     } else {
       preview.innerHTML = `<i data-lucide="${icon}" width="36" height="36"></i>`
     }

@@ -25,7 +25,12 @@ function keyLabel(value) {
 }
 
 function isImageIcon(icon) {
-  return icon && icon.startsWith('data:image/')
+  return icon && (icon.startsWith('data:image/') || icon.startsWith('app:'))
+}
+
+function iconSrc(icon) {
+  if (icon.startsWith('app:')) return `/icons/${icon.slice(4)}.svg`
+  return icon
 }
 
 export function renderKeyCard(sw, index) {
@@ -39,7 +44,7 @@ export function renderKeyCard(sw, index) {
       <div class="app-tile-inner">
         <div class="app-tile-icon">
           ${isImageIcon(icon)
-            ? `<img src="${icon}" width="40" height="40" alt="">`
+            ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
             : `<i data-lucide="${icon}" width="40" height="40"></i>`}
         </div>
         <span class="app-tile-label">${label}</span>
@@ -68,7 +73,7 @@ export function refreshKeyCard(index, sw) {
 
   const iconWrap = el.querySelector('.app-tile-icon')
   iconWrap.innerHTML = isImageIcon(icon)
-    ? `<img src="${icon}" width="40" height="40" alt="">`
+    ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
     : `<i data-lucide="${icon}" width="40" height="40"></i>`
 
   el.querySelector('.app-tile-label').textContent = label
