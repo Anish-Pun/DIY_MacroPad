@@ -561,6 +561,129 @@
   border-top: 1px solid var(--border);
 }
 
+/* ─── Icon Picker ─── */
+
+.icon-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.icon-section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.icon-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.icon-section-hint {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.icon-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon-preview {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-preview svg {
+  width: 22px;
+  height: 22px;
+  color: var(--text);
+}
+
+.icon-preview img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.icon-picker-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.btn-sm svg {
+  width: 12px;
+  height: 12px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--bg-glass);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.icon-option {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.icon-option:hover {
+  background: var(--bg-glass-hover);
+  border-color: var(--border-hover);
+}
+
+.icon-option.selected {
+  background: var(--accent-dim);
+  border-color: var(--border-accent);
+}
+
+.icon-option svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+.icon-option.selected svg {
+  color: var(--accent);
+}
+
+/* ─── Placeholder Panel ─── */
+
 .placeholder-panel {
   display: flex;
   flex-direction: column;

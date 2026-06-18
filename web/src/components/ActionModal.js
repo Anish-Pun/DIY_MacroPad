@@ -3,8 +3,23 @@ import { findIdx, optionsHtml } from '../core/utils.js'
 import { refreshKeyCard } from './KeyCard.js'
 import * as Lucide from 'lucide'
 
+const ICON_SETS = [
+  'Globe', 'Music', 'Camera', 'MessageCircle', 'Play', 'Zap',
+  'Mic', 'MicOff', 'Volume2', 'VolumeX', 'Headphones',
+  'Mail', 'Settings', 'User', 'Image', 'Video', 'BookOpen',
+  'Terminal', 'Command', 'Monitor', 'Gamepad', 'PenTool',
+  'Palette', 'Star', 'Heart', 'Bell', 'Clock', 'Calendar',
+  'Cloud', 'Sun', 'Moon', 'Download', 'Upload', 'Share',
+  'Lock', 'Home', 'Search', 'Trash2', 'Edit', 'Copy',
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  'CornerDownLeft', 'XCircle', 'Delete', 'Hash',
+  'FunctionSquare', 'TextCursorInput', 'SkipForward', 'SkipBack',
+  'Coffee', 'Rocket', 'Target', 'Award', 'Trophy',
+]
+
 export function openActionEditor(index, keymap) {
   const sw = keymap[index]
+  const currentIcon = sw.icon || ''
 
   const overlay = document.createElement('div')
   overlay.className = 'overlay'
@@ -87,13 +102,38 @@ export function openActionEditor(index, keymap) {
           </div>
         </div>
 
+        <div class="icon-section">
+          <div class="icon-section-header">
+            <span class="icon-section-label">Custom Icon</span>
+            <span class="icon-section-hint">overrides default</span>
+          </div>
+          <div class="icon-preview-row">
+            <div class="icon-preview" id="iconPreview">
+              ${currentIcon.startsWith('data:image/')
+                ? `<img src="${currentIcon}" width="36" height="36" alt="">`
+                : `<i data-lucide="${currentIcon || 'Image'}" width="36" height="36"></i>`}
+            </div>
+            <div class="icon-picker-btns">
+              <button class="btn btn-secondary btn-sm" id="pickIconBtn">Choose Icon</button>
+              <button class="btn btn-secondary btn-sm" id="uploadIconBtn">Upload Image</button>
+              <button class="btn btn-danger btn-sm" id="clearIconBtn" ${currentIcon ? '' : 'style="display:none"'}>Clear</button>
+            </div>
+            <input type="file" id="iconFileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" style="display:none">
+          </div>
+          <div class="icon-grid" id="iconGrid" style="display:none">
+            ${ICON_SETS.map(name => `
+              <button class="icon-option${currentIcon === name ? ' selected' : ''}" data-icon="${name}">
+                <i data-lucide="${name}" width="20" height="20"></i>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
       </div>
 
       <div class="modal-footer">
         <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="applyBtn">
-          Apply
-        </button>
+        <button class="btn btn-primary" id="applyBtn">Apply</button>
       </div>
     </div>
   `
@@ -105,10 +145,13 @@ export function openActionEditor(index, keymap) {
 }
 
 function attachModalEvents(overlay, index, keymap) {
+  const sw = keymap[index]
+
   document.getElementById('modalClose').addEventListener('click', () => overlay.remove())
   document.getElementById('cancelBtn').addEventListener('click', () => overlay.remove())
   overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove() })
 
+  // Tab switching
   document.querySelectorAll('.action-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.action-tab').forEach(t => t.classList.remove('active'))
@@ -118,6 +161,51 @@ function attachModalEvents(overlay, index, keymap) {
     })
   })
 
+  // Icon picker toggle
+  document.getElementById('pickIconBtn').addEventListener('click', () => {
+    const grid = document.getElementById('iconGrid')
+    grid.style.display = grid.style.display === 'none' ? 'grid' : 'none'
+  })
+
+  // Icon option selection
+  document.querySelectorAll('.icon-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.icon-option').forEach(b => b.classList.remove('selected'))
+      btn.classList.add('selected')
+      const name = btn.dataset.icon
+      sw.icon = name
+      updatePreview(name)
+      document.getElementById('clearIconBtn').style.display = ''
+    })
+  })
+
+  // Image upload
+  document.getElementById('uploadIconBtn').addEventListener('click', () => {
+    document.getElementById('iconFileInput').click()
+  })
+
+  document.getElementById('iconFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result
+      sw.icon = dataUrl
+      updatePreview(dataUrl)
+      document.getElementById('clearIconBtn').style.display = ''
+    }
+    reader.readAsDataURL(file)
+  })
+
+  // Clear custom icon
+  document.getElementById('clearIconBtn').addEventListener('click', () => {
+    sw.icon = ''
+    updatePreview('')
+    document.querySelectorAll('.icon-option').forEach(b => b.classList.remove('selected'))
+    document.getElementById('clearIconBtn').style.display = 'none'
+  })
+
+  // Apply
   document.getElementById('applyBtn').addEventListener('click', () => {
     const activeTab = document.querySelector('.action-tab.active')
     const tabId = activeTab.dataset.tab
@@ -132,4 +220,16 @@ function attachModalEvents(overlay, index, keymap) {
     overlay.remove()
     refreshKeyCard(index, keymap[index])
   })
+
+  function updatePreview(icon) {
+    const preview = document.getElementById('iconPreview')
+    if (!icon) {
+      preview.innerHTML = '<i data-lucide="Image" width="36" height="36"></i>'
+    } else if (icon.startsWith('data:image/')) {
+      preview.innerHTML = `<img src="${icon}" width="36" height="36" alt="">`
+    } else {
+      preview.innerHTML = `<i data-lucide="${icon}" width="36" height="36"></i>`
+    }
+    Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
+  }
 }

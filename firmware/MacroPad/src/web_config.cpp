@@ -119,6 +119,20 @@ static void handle_save() {
     server.send(200, "text/html", page);
 }
 
+static String escape_json(const String& s) {
+  String out;
+  for (size_t i = 0; i < s.length(); i++) {
+    char c = s[i];
+    if (c == '"') out += "\\\"";
+    else if (c == '\\') out += "\\\\";
+    else if (c == '\n') out += "\\n";
+    else if (c == '\r') out += "\\r";
+    else if (c == '\t') out += "\\t";
+    else out += c;
+  }
+  return out;
+}
+
 static void handle_api_get() {
   send_cors();
   String json = "{\"switches\":[";
@@ -128,6 +142,7 @@ static void handle_api_get() {
          + ",\"pin\":" + String(SWITCH_PINS[i])
          + ",\"mod\":" + String(g_keymap[i].modifier)
          + ",\"key\":" + String(g_keymap[i].key_code)
+         + ",\"icon\":\"" + escape_json(String(g_keymap[i].icon)) + "\""
          + "}";
   }
   json += "]}";
@@ -150,6 +165,22 @@ static void handle_api_save() {
     int key_val = body.substring(k + 6).toInt();
     g_keymap[i].modifier = (uint8_t)mod_val;
     g_keymap[i].key_code = (uint8_t)key_val;
+
+    // Parse optional icon field
+    int ic = body.indexOf("\"icon\":", pos);
+    if (ic >= 0 && ic < k + 15) {
+      int start = body.indexOf('"', ic + 7);
+      if (start >= 0) {
+        int end = body.indexOf('"', start + 1);
+        if (end >= 0) {
+          String icon_val = body.substring(start + 1, end);
+          icon_val.toCharArray(g_keymap[i].icon, MAX_ICON_LEN);
+        }
+      }
+    } else {
+      g_keymap[i].icon[0] = '\0';
+    }
+
     pos = (k > m ? k : m) + 1;
   }
   server.send(200, "application/json", "{\"status\":\"ok\"}");
@@ -199,9 +230,15 @@ const KeyAction& web_config_get_action(size_t index) {
     return g_keymap[index];
 }
 
-void web_config_set_action(size_t index, uint8_t modifier, uint8_t key_code) {
+void web_config_set_action(size_t index, uint8_t modifier, uint8_t key_code, const char* icon) {
     if (index < NUM_SWITCHES) {
         g_keymap[index].modifier = modifier;
         g_keymap[index].key_code = key_code;
+        if (icon) {
+            strncpy(g_keymap[index].icon, icon, MAX_ICON_LEN - 1);
+            g_keymap[index].icon[MAX_ICON_LEN - 1] = '\0';
+        } else {
+            g_keymap[index].icon[0] = '\0';
+        }
     }
 }
