@@ -165,9 +165,11 @@ static void handle_api_get() {
     if (i > 0) json += ",";
     json += "{\"index\":" + String(i)
          + ",\"pin\":" + String(SWITCH_PINS[i])
+         + ",\"type\":" + String(g_keymap[i].action_type)
          + ",\"mod\":" + String(g_keymap[i].modifier)
          + ",\"key\":" + String(g_keymap[i].key_code)
          + ",\"icon\":\"" + escape_json(String(g_keymap[i].icon)) + "\""
+         + ",\"text\":\"" + escape_json(String(g_keymap[i].text)) + "\""
          + "}";
   }
   json += "]}";
@@ -191,7 +193,15 @@ static void handle_api_save() {
     g_keymap[i].modifier = (uint8_t)mod_val;
     g_keymap[i].key_code = (uint8_t)key_val;
 
-    // Parse optional icon field
+    // Parse action_type
+    int t = body.indexOf("\"type\":", pos);
+    if (t >= 0 && t < m) {
+      g_keymap[i].action_type = (uint8_t)body.substring(t + 6).toInt();
+    } else {
+      g_keymap[i].action_type = ACTION_KEYBOARD;
+    }
+
+    // Parse icon field
     int ic = body.indexOf("\"icon\":", k);
     if (ic >= 0 && ic < k + 15) {
       int start = body.indexOf('"', ic + 7);
@@ -204,6 +214,20 @@ static void handle_api_save() {
       }
     } else {
       g_keymap[i].icon[0] = '\0';
+    }
+
+    // Parse text field
+    g_keymap[i].text[0] = '\0';
+    int tx = body.indexOf("\"text\":", k > m ? k : m);
+    if (tx >= 0) {
+      int start = body.indexOf('"', tx + 7);
+      if (start >= 0) {
+        int end = body.indexOf('"', start + 1);
+        if (end >= 0) {
+          String text_val = body.substring(start + 1, end);
+          text_val.toCharArray(g_keymap[i].text, MAX_TEXT_LEN);
+        }
+      }
     }
 
     pos = (k > m ? k : m) + 1;
@@ -257,8 +281,9 @@ const KeyAction& web_config_get_action(size_t index) {
     return g_keymap[index];
 }
 
-void web_config_set_action(size_t index, uint8_t modifier, uint8_t key_code, const char* icon) {
+void web_config_set_action(size_t index, uint8_t action_type, uint8_t modifier, uint8_t key_code, const char* icon, const char* text) {
     if (index < NUM_SWITCHES) {
+        g_keymap[index].action_type = action_type;
         g_keymap[index].modifier = modifier;
         g_keymap[index].key_code = key_code;
         if (icon) {
@@ -266,6 +291,12 @@ void web_config_set_action(size_t index, uint8_t modifier, uint8_t key_code, con
             g_keymap[index].icon[MAX_ICON_LEN - 1] = '\0';
         } else {
             g_keymap[index].icon[0] = '\0';
+        }
+        if (text) {
+            strncpy(g_keymap[index].text, text, MAX_TEXT_LEN - 1);
+            g_keymap[index].text[MAX_TEXT_LEN - 1] = '\0';
+        } else {
+            g_keymap[index].text[0] = '\0';
         }
         save_to_nvs();
     }

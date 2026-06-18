@@ -29,7 +29,7 @@ export async function App(root) {
 
   try {
     const data = await fetchKeymap()
-    keymap = data
+    keymap = data.map(s => ({ ...s, type: s.type || 0, text: s.text || '' }))
   } catch (e) {
     console.error(e)
     const msg = e.name === 'AbortError'
@@ -84,7 +84,13 @@ async function save(keymap) {
     const fwData = keymap.map((s, i) => {
       const isImage = s.icon && (s.icon.startsWith('data:image/'))
       if (isImage) custom[i] = s.icon
-      return { mod: s.mod, key: s.key, icon: isImage ? '' : (s.icon || '') }
+      return {
+        mod: s.mod,
+        key: s.key,
+        type: s.type || 0,
+        icon: isImage ? '' : (s.icon || ''),
+        text: s.text || '',
+      }
     })
     saveCustomIcons(custom)
     await saveKeymap(fwData)

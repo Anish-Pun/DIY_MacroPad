@@ -34,10 +34,14 @@ function iconSrc(icon) {
 }
 
 export function renderKeyCard(sw, index) {
-  const isEmpty = !sw.key || sw.key === 0
+  const t = sw.type || 0
+  const isEmpty = t === 1 ? !(sw.text && sw.text.trim()) : (!sw.key || sw.key === 0)
   const customIcon = sw.icon
-  const icon = isEmpty ? 'Plus' : customIcon || (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index])
-  const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
+  const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
+  let label
+  if (isEmpty) label = 'Empty'
+  else if (t === 1 && sw.text) label = sw.text
+  else label = keyLabel(sw.key) || '—'
 
   return `
     <div class="app-tile ${isEmpty ? 'empty' : ''}" data-index="${index}">
@@ -65,10 +69,14 @@ export function attachKeyCardEvents(keymap, openEditor) {
 export function refreshKeyCard(index, sw) {
   const el = document.querySelector(`.app-tile[data-index="${index}"]`)
   if (!el) return
-  const isEmpty = !sw.key || sw.key === 0
+  const t = sw.type || 0
+  const isEmpty = t === 1 ? !(sw.text && sw.text.trim()) : (!sw.key || sw.key === 0)
   const customIcon = sw.icon
-  const icon = isEmpty ? 'Plus' : customIcon || (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index])
-  const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
+  const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
+  let label
+  if (isEmpty) label = 'Empty'
+  else if (t === 1 && sw.text) label = sw.text
+  else label = keyLabel(sw.key) || '—'
   el.className = `app-tile ${isEmpty ? 'empty' : ''}`
 
   const iconWrap = el.querySelector('.app-tile-icon')

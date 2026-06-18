@@ -40,6 +40,14 @@ export const MEDIA_KEYS = [
   { label: 'Stop', value: 64 },
 ]
 
+export const ACTION_NUMBERS = {
+  keyboard: 0,
+  app: 1,
+  text: 2,
+  media: 3,
+  discord: 4,
+}
+
 export const SWITCH_COLORS = [
   { from: '#6366f1', to: '#8b5cf6' },
   { from: '#ec4899', to: '#f43f5e' },

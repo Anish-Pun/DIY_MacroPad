@@ -10,20 +10,32 @@ constexpr unsigned long DEBOUNCE_MS = 10;
 constexpr unsigned long SCAN_INTERVAL_MS = 5;
 
 constexpr size_t MAX_ICON_LEN = 32;
+constexpr size_t MAX_TEXT_LEN = 64;
 
-// Simple key action (modifier + key code + optional icon name)
+// Action types
+constexpr uint8_t ACTION_KEYBOARD = 0;
+constexpr uint8_t ACTION_APP     = 1;
+constexpr uint8_t ACTION_TEXT    = 2;
+constexpr uint8_t ACTION_MEDIA   = 3;
+constexpr uint8_t ACTION_DISCORD = 4;
+
+// Key action: modifier + key_code reused across types
+// For ACTION_KEYBOARD: press modifier+key_code
+// For ACTION_APP: press modifier+key_code (Win+R), type text, press Enter
 struct KeyAction {
+    uint8_t action_type;
     uint8_t modifier;
     uint8_t key_code;
     char icon[MAX_ICON_LEN];
+    char text[MAX_TEXT_LEN];
 };
 
 // Default switch actions
 constexpr KeyAction SWITCH_ACTIONS[NUM_SWITCHES] = {
-    {0, KEY_RETURN, ""},
-    {0, 'B', ""},
-    {0, 'C', ""},
-    {0, 'D', ""},
-    {0, 'E', ""},
-    {0, 'F', ""},
+    {ACTION_KEYBOARD, 0, KEY_RETURN, "", ""},
+    {ACTION_KEYBOARD, 0, 'B', "", ""},
+    {ACTION_KEYBOARD, 0, 'C', "", ""},
+    {ACTION_KEYBOARD, 0, 'D', "", ""},
+    {ACTION_KEYBOARD, 0, 'E', "", ""},
+    {ACTION_KEYBOARD, 0, 'F', "", ""},
 };

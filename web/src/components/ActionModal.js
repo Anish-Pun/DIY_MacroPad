@@ -1,4 +1,4 @@
-import { ACTION_TYPES, MODIFIERS, KEYS, MEDIA_KEYS } from '../core/constants.js'
+import { ACTION_TYPES, ACTION_NUMBERS, MODIFIERS, KEYS, MEDIA_KEYS } from '../core/constants.js'
 import { findIdx, optionsHtml } from '../core/utils.js'
 import { refreshKeyCard } from './KeyCard.js'
 import * as Lucide from 'lucide'
@@ -91,12 +91,11 @@ export function openActionEditor(index, keymap) {
         </div>
 
         <div class="action-panel" data-panel="app">
-          <div class="placeholder-panel">
-            <i data-lucide="Terminal" width="36" height="36"></i>
-            <span class="placeholder-title">Launch Applications</span>
-            <span class="placeholder-desc">Open apps like Chrome, Figma, or Spotify</span>
-            <span class="placeholder-badge">Coming Soon</span>
+          <div class="modal-field">
+            <label>App Command</label>
+            <input type="text" id="editAppCmd" value="${sw.text || ''}" placeholder="e.g. calc, chrome, spotify">
           </div>
+          <p class="modal-note">Presses Win+R, types the command, and presses Enter.</p>
         </div>
 
         <div class="action-panel" data-panel="discord">
@@ -227,12 +226,20 @@ function attachModalEvents(overlay, index, keymap) {
   document.getElementById('applyBtn').addEventListener('click', () => {
     const activeTab = document.querySelector('.action-tab.active')
     const tabId = activeTab.dataset.tab
+    const type = ACTION_NUMBERS[tabId]
+    keymap[index].type = type
 
     if (tabId === 'keyboard') {
       const modEl = document.getElementById('editMod')
       const keyEl = document.getElementById('editKey')
       keymap[index].mod = MODIFIERS[parseInt(modEl.value)].value
       keymap[index].key = KEYS[parseInt(keyEl.value)].value
+      keymap[index].text = ''
+    } else if (tabId === 'app') {
+      const cmd = document.getElementById('editAppCmd')
+      keymap[index].text = cmd.value.trim()
+      keymap[index].mod = 0  // default Win key
+      keymap[index].key = 0  // default 'r'
     }
 
     overlay.remove()

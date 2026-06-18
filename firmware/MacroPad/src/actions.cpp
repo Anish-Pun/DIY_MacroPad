@@ -14,24 +14,35 @@ void SwitchActions::press(size_t index) {
 
     const KeyAction& action = web_config_get_action(index);
 
-    if (index == 0
-        && action.modifier == SWITCH_ACTIONS[0].modifier
-        && action.key_code == SWITCH_ACTIONS[0].key_code)
-    {
-        // Default config — run calculator macro
-        ble_.send_keypress(KEY_LEFT_GUI, 'r');
-        delay(300);
-        ble_.send_string("calc");
-        ble_.send_keypress(0, KEY_RETURN);
-        Serial.println("MACRO gpio=33 - Calculator");
-    } else {
-        // User-configured key from web UI
-        if (action.modifier != 0 || action.key_code != 0) {
-            ble_.send_key_down(action.modifier, action.key_code);
-            Serial.print("SEND  gpio=");
+    switch (action.action_type) {
+        case ACTION_APP: {
+            // Win+R → type text → Enter
+            uint8_t mod = action.modifier ? action.modifier : KEY_LEFT_GUI;
+            uint8_t key = action.key_code ? action.key_code : 'r';
+            ble_.send_keypress(mod, key);
+            delay(300);
+            if (strlen(action.text) > 0) {
+                ble_.send_string(action.text);
+                delay(50);
+                ble_.send_keypress(0, KEY_RETURN);
+            }
+            Serial.print("APP   gpio=");
             Serial.print(SWITCH_PINS[index]);
-            Serial.print("  key=");
-            Serial.println((char)action.key_code);
+            Serial.print("  cmd=");
+            Serial.println(action.text);
+            break;
+        }
+
+        case ACTION_KEYBOARD:
+        default: {
+            if (action.modifier != 0 || action.key_code != 0) {
+                ble_.send_key_down(action.modifier, action.key_code);
+                Serial.print("SEND  gpio=");
+                Serial.print(SWITCH_PINS[index]);
+                Serial.print("  key=");
+                Serial.println((char)action.key_code);
+            }
+            break;
         }
     }
 }
@@ -39,14 +50,12 @@ void SwitchActions::press(size_t index) {
 void SwitchActions::release(size_t index) {
     const KeyAction& action = web_config_get_action(index);
 
-    if (index == 0
-        && action.modifier == SWITCH_ACTIONS[0].modifier
-        && action.key_code == SWITCH_ACTIONS[0].key_code)
-    {
-        return;  // calculator macro already released all keys
+    if (action.action_type == ACTION_APP) {
+        // Macro already released all keys, but safe to call
+        ble_.send_key_up();
+    } else {
+        ble_.send_key_up();
     }
-
-    ble_.send_key_up();
     Serial.print("UP    gpio=");
     Serial.println(SWITCH_PINS[index]);
 }
