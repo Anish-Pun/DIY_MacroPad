@@ -2,6 +2,8 @@ import './style.css'
 
 const ESP32_IP = import.meta.env.VITE_ESP32_IP || '192.168.4.1'
 const API_BASE = `http://${ESP32_IP}`
+console.log('ESP32 IP:', ESP32_IP)
+console.log('API Base:', API_BASE)
 
 const MODIFIERS = [
   { label: 'None', value: 0 },
@@ -65,7 +67,7 @@ function render() {
   const app = document.getElementById('app')
 
   if (!keymap.length) {
-    app.innerHTML = `<div class="empty-state"><h2>MacroPad</h2><p>Connect to the MacroPad-Config WiFi and refresh.</p></div>`
+    app.innerHTML = `<div class="empty-state"><h2>MacroPad</h2><p>No keymap data received.</p></div>`
     return
   }
 
@@ -150,13 +152,16 @@ async function load() {
     keymap = data
     render()
   } catch (e) {
+    console.error(e)
     document.getElementById('app').innerHTML = `
       <div class="empty-state">
         <h2>Cannot connect</h2>
-        <p>Make sure you're connected to the MacroPad-Config WiFi.<br>
-        <button class="btn btn-primary" onclick="location.reload()" style="margin-top:16px">Retry</button></p>
+        <p>Target: ${API_BASE}<br>
+        Error: ${e.message}<br>
+        <button class="btn btn-primary" id="retryBtn" style="margin-top:16px">Retry</button></p>
       </div>
     `
+    document.getElementById('retryBtn')?.addEventListener('click', () => load())
   }
 }
 
