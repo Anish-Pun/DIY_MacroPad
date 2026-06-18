@@ -18,13 +18,14 @@ const APP_ICONS = {
   0xD4: 'Trash2',
 }
 
-function appIcon(value) {
-  if (!value || value === 0) return 'Plus'
+function hasSpecificIcon(value) {
+  return !!(APP_ICONS[value] || (value >= 0xC2 && value <= 0xCD))
+}
+
+function specificIcon(value) {
   if (APP_ICONS[value]) return APP_ICONS[value]
   if (value >= 0xC2 && value <= 0xCD) return 'FunctionSquare'
-  if (value >= 65 && value <= 90) return 'TextCursorInput'
-  if (value >= 48 && value <= 57) return 'Hash'
-  return 'Keyboard'
+  return ''
 }
 
 function keyLabel(value) {
@@ -34,7 +35,7 @@ function keyLabel(value) {
 
 export function renderKeyCard(sw, index) {
   const isEmpty = !sw.key || sw.key === 0
-  const icon = isEmpty ? 'Plus' : POSITION_ICONS[index]
+  const icon = isEmpty ? 'Plus' : hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]
   const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
 
   return `
@@ -60,7 +61,7 @@ export function refreshKeyCard(index, sw) {
   const el = document.querySelector(`.app-tile[data-index="${index}"]`)
   if (!el) return
   const isEmpty = !sw.key || sw.key === 0
-  const icon = isEmpty ? 'Plus' : POSITION_ICONS[index]
+  const icon = isEmpty ? 'Plus' : hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]
   const label = isEmpty ? 'Empty' : (keyLabel(sw.key) || '—')
   el.className = `app-tile ${isEmpty ? 'empty' : ''}`
   const iconEl = el.querySelector('[data-lucide]')
