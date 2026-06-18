@@ -5,30 +5,45 @@
 }
 
 :root {
-  --bg: #0d1117;
-  --bg-card: #161b22;
-  --bg-card-hover: #1c2333;
-  --bg-select: #0d1117;
-  --border: #30363d;
-  --border-focus: #e94560;
-  --text: #c9d1d9;
-  --text-dim: #8b949e;
-  --text-bright: #f0f6fc;
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #101016;
+  --bg-surface: rgba(255, 255, 255, 0.04);
+  --bg-glass: rgba(255, 255, 255, 0.06);
+  --bg-glass-hover: rgba(255, 255, 255, 0.09);
+  --bg-glass-active: rgba(233, 69, 96, 0.12);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.15);
+  --border-accent: rgba(233, 69, 96, 0.5);
+  --text: #a0a0b0;
+  --text-dim: #606070;
+  --text-bright: #f0f0f8;
+  --text-accent: #ff6b81;
   --accent: #e94560;
-  --accent-hover: #ff6b81;
+  --accent-dim: rgba(233, 69, 96, 0.15);
+  --accent-glow: rgba(233, 69, 96, 0.25);
   --success: #2ea043;
-  --success-bg: rgba(46, 160, 67, 0.15);
-  --error: #f85149;
-  --radius: 8px;
-  --radius-sm: 5px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --success-dim: rgba(46, 160, 67, 0.12);
+  --warning: #d29922;
+  --warning-dim: rgba(210, 153, 34, 0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --transition: 0.2s ease;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg);
+  background: var(--bg-primary);
   color: var(--text);
   min-height: 100vh;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  height: 100vh;
 }
