@@ -192,7 +192,7 @@ static void handle_api_save() {
     g_keymap[i].key_code = (uint8_t)key_val;
 
     // Parse optional icon field
-    int ic = body.indexOf("\"icon\":", pos);
+    int ic = body.indexOf("\"icon\":", k);
     if (ic >= 0 && ic < k + 15) {
       int start = body.indexOf('"', ic + 7);
       if (start >= 0) {
