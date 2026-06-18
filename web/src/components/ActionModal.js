@@ -1,6 +1,5 @@
 import { ACTION_TYPES, MODIFIERS, KEYS, MEDIA_KEYS } from '../core/constants.js'
 import { findIdx, optionsHtml } from '../core/utils.js'
-import { API_BASE } from '../config.js'
 import { refreshKeyCard } from './KeyCard.js'
 import * as Lucide from 'lucide'
 
@@ -110,8 +109,8 @@ export function openActionEditor(index, keymap) {
           </div>
           <div class="icon-preview-row">
             <div class="icon-preview" id="iconPreview">
-              ${currentIcon.startsWith('data:image/') || currentIcon.startsWith('/api/icon/')
-                ? `<img src="${currentIcon.startsWith('/api/icon/') ? API_BASE + currentIcon : currentIcon}" width="36" height="36" alt="">`
+              ${currentIcon.startsWith('data:image/')
+                ? `<img src="${currentIcon}" width="36" height="36" alt="">`
                 : `<i data-lucide="${currentIcon || 'Image'}" width="36" height="36"></i>`}
             </div>
             <div class="icon-picker-btns">
@@ -189,24 +188,13 @@ function attachModalEvents(overlay, index, keymap) {
     const file = e.target.files[0]
     if (!file) return
     const reader = new FileReader()
-    reader.onload = async (ev) => {
-      const arrayBuffer = ev.target.result
-      const iconPath = `/api/icon/${index}`
-      try {
-        const res = await fetch(`${API_BASE}${iconPath}`, {
-          method: 'POST',
-          body: new Uint8Array(arrayBuffer),
-        })
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-        sw.icon = iconPath
-        updatePreview(iconPath)
-        document.getElementById('clearIconBtn').style.display = ''
-      } catch (err) {
-        updatePreview('')
-        alert('Upload failed: ' + err.message)
-      }
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result
+      sw.icon = dataUrl
+      updatePreview(dataUrl)
+      document.getElementById('clearIconBtn').style.display = ''
     }
-    reader.readAsArrayBuffer(file)
+    reader.readAsDataURL(file)
   })
 
   // Clear custom icon
@@ -237,9 +225,8 @@ function attachModalEvents(overlay, index, keymap) {
     const preview = document.getElementById('iconPreview')
     if (!icon) {
       preview.innerHTML = '<i data-lucide="Image" width="36" height="36"></i>'
-    } else if (icon.startsWith('data:image/') || icon.startsWith('/api/icon/')) {
-      const src = icon.startsWith('/api/icon/') ? `${API_BASE}${icon}` : icon
-      preview.innerHTML = `<img src="${src}" width="36" height="36" alt="">`
+    } else if (icon.startsWith('data:image/')) {
+      preview.innerHTML = `<img src="${icon}" width="36" height="36" alt="">`
     } else {
       preview.innerHTML = `<i data-lucide="${icon}" width="36" height="36"></i>`
     }
