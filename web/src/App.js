@@ -45,19 +45,11 @@ function renderDashboard(keymap) {
     <div class="main">
       ${renderHeader()}
       <div class="content">
-        <div class="center-layout">
-          <div class="device-frame">
-            <div class="device-frame-header">
-              <div class="device-dots">
-                <span></span><span></span><span></span>
-              </div>
-              <span class="device-label">MacroPad — Key Layout</span>
-            </div>
-            <div class="key-grid">
-              ${keymap.map((sw, i) => renderKeyCard(sw, i)).join('')}
-            </div>
+        <div class="kb-block">
+          <div class="kb-grid">
+            ${keymap.map((sw, i) => renderKeyCard(sw, i)).join('')}
           </div>
-          <div class="key-stats">${keymap.filter(s => s.key !== 0).length} of 6 keys configured</div>
+          <div class="kb-footnote">${keymap.filter(s => s.key !== 0).length} of 6 slots assigned</div>
         </div>
       </div>
       ${renderActionBar()}
