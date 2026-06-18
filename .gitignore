@@ -9,3 +9,15 @@ __pycache__
 *.pyc
 .agentlog.md
 .vscode/settings.json
+
+# Old location (moved to firmware/)
+/MacroPad/
+
+
+# Build outputs
+web/dist/
+desktop-app/
+
+# OS files
+Thumbs.db
+.DS_Store

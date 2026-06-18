@@ -15,8 +15,8 @@ struct KeyAction {
     uint8_t key_code;
 };
 
+// Custom actions
 // Used for switches that just send a single keypress
-// Custom actions (like macros) are defined in main.cpp
 constexpr KeyAction SWITCH_ACTIONS[NUM_SWITCHES] = {
     {0, KEY_RETURN},  // GPIO 33 — custom action takes priority
     {0, 'B'},         // GPIO 32
