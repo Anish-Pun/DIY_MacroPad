@@ -10,6 +10,7 @@
 static WebServer server(80);
 static Preferences prefs;
 static KeyAction g_keymap[NUM_SWITCHES];
+static BleHid* g_ble = nullptr;
 
 static const char* NVS_NS = "macropad";
 static const char* NVS_KEY = "keymap";
@@ -113,12 +114,37 @@ static void handle_api_save() {
   server.send(200, "application/json", "{\"status\":\"ok\"}");
 }
 
+static void handle_api_status() {
+  send_cors();
+  JsonDocument doc;
+  doc["firmware"] = FIRMWARE_VERSION;
+  doc["ble_name"] = g_ble ? g_ble->name() : "";
+  doc["ble_connected"] = g_ble && g_ble->is_connected();
+  doc["ip"] = WiFi.localIP().toString();
+  doc["wifi_rssi"] = WiFi.RSSI();
+  doc["uptime_s"] = millis() / 1000;
+  doc["free_heap"] = ESP.getFreeHeap();
+  doc["num_switches"] = NUM_SWITCHES;
+  String json;
+  serializeJson(doc, json);
+  server.send(200, "application/json", json);
+}
+
+// Restores the default keymap from config.h
+static void handle_api_reset() {
+  send_cors();
+  for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
+  save_to_nvs();
+  server.send(200, "application/json", "{\"status\":\"ok\"}");
+}
+
 static void handle_api_options() {
   send_cors();
   server.send(204);
 }
 
-void web_config_init() {
+void web_config_init(BleHid& ble) {
+    g_ble = &ble;
     for (size_t i = 0; i < NUM_SWITCHES; i++) g_keymap[i] = SWITCH_ACTIONS[i];
     load_from_nvs();
 
@@ -145,6 +171,9 @@ void web_config_init() {
     server.on("/api/keymap", HTTP_GET, handle_api_get);
     server.on("/api/keymap", HTTP_POST, handle_api_save);
     server.on("/api/keymap", HTTP_OPTIONS, handle_api_options);
+    server.on("/api/status", HTTP_GET, handle_api_status);
+    server.on("/api/reset", HTTP_POST, handle_api_reset);
+    server.on("/api/reset", HTTP_OPTIONS, handle_api_options);
     server.begin();
     Serial.println("Web server started");
 }

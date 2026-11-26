@@ -21,7 +21,7 @@ void setup() {
     }
 
     ble_hid.begin();
-    web_config_init();
+    web_config_init(ble_hid);
     Serial.println("MacroPad ready");
 }
 

@@ -17,6 +17,7 @@ public:
 
     bool begin();
     bool is_connected();
+    const char* name() const { return config_.device_name; }
 
     void send_key_down(uint8_t modifier, uint8_t key_code);
     void send_key_up();

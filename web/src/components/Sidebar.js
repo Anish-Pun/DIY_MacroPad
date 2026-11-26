@@ -1,7 +1,6 @@
 import { NAV_ITEMS } from '../core/constants.js'
-import * as Lucide from 'lucide'
 
-export function renderSidebar() {
+export function renderSidebar(activeView) {
   return `
     <aside class="sidebar">
       <div class="sidebar-brand">
@@ -12,7 +11,7 @@ export function renderSidebar() {
       </div>
       <nav class="nav">
         ${NAV_ITEMS.map(item => `
-          <button class="nav-item${item.id === 'dashboard' ? ' active' : ''}" data-nav="${item.id}">
+          <button class="nav-item${item.id === activeView ? ' active' : ''}" data-nav="${item.id}">
             <i data-lucide="${item.icon}" width="16" height="16"></i>
             ${item.label}
           </button>
@@ -22,11 +21,12 @@ export function renderSidebar() {
   `
 }
 
-export function attachNav() {
+export function attachNav(onNavigate) {
   document.querySelectorAll('.nav-item').forEach(el => {
     el.addEventListener('click', () => {
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
       el.classList.add('active')
+      onNavigate(el.dataset.nav)
     })
   })
 }

@@ -1,8 +1,9 @@
 #pragma once
 
 #include "config.h"
+#include "ble.h"
 
-void web_config_init();
+void web_config_init(BleHid& ble);
 void web_config_handle_client();
 
 const KeyAction& web_config_get_action(size_t index);

@@ -23,3 +23,14 @@ export async function saveKeymap(switches) {
   })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
 }
+
+export async function fetchStatus() {
+  const res = await fetchWithTimeout(`${API_BASE}/api/status`)
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  return res.json()
+}
+
+export async function resetKeymap() {
+  const res = await fetchWithTimeout(`${API_BASE}/api/reset`, { method: 'POST' })
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+}

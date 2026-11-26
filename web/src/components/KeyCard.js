@@ -1,4 +1,5 @@
 import { KEYS } from '../core/constants.js'
+import { escapeHtml, isAssigned } from '../core/utils.js'
 
 const POSITION_ICONS = ['MicOff', 'Volume2', 'Volume1', 'Globe', 'Headphones', 'Zap']
 
@@ -35,7 +36,7 @@ function iconSrc(icon) {
 
 export function renderKeyCard(sw, index) {
   const t = sw.type || 0
-  const isEmpty = t === 1 ? !(sw.text && sw.text.trim()) : (!sw.key || sw.key === 0)
+  const isEmpty = !isAssigned(sw)
   const customIcon = sw.icon
   const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
   let label
@@ -51,7 +52,7 @@ export function renderKeyCard(sw, index) {
             ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
             : `<i data-lucide="${icon}" width="40" height="40"></i>`}
         </div>
-        <span class="app-tile-label">${label}</span>
+        <span class="app-tile-label">${escapeHtml(label)}</span>
       </div>
     </div>
   `
@@ -70,7 +71,7 @@ export function refreshKeyCard(index, sw) {
   const el = document.querySelector(`.app-tile[data-index="${index}"]`)
   if (!el) return
   const t = sw.type || 0
-  const isEmpty = t === 1 ? !(sw.text && sw.text.trim()) : (!sw.key || sw.key === 0)
+  const isEmpty = !isAssigned(sw)
   const customIcon = sw.icon
   const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
   let label

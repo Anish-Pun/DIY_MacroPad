@@ -3,6 +3,8 @@
 #include <BleKeyboard.h>
 #include <cstdint>
 
+constexpr const char* FIRMWARE_VERSION = "0.2.0";
+
 constexpr size_t NUM_SWITCHES = 6;
 constexpr uint8_t SWITCH_PINS[NUM_SWITCHES] = {33, 32, 25, 26, 27, 14};
 

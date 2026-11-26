@@ -63,8 +63,5 @@ export const SWITCH_COLORS = [
 
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { id: 'macros', label: 'Macros', icon: 'ScrollText' },
-  { id: 'profiles', label: 'Profiles', icon: 'Layers' },
   { id: 'device', label: 'Device', icon: 'Cpu' },
-  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ]
