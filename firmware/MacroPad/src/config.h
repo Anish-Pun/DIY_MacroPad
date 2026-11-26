@@ -33,9 +33,9 @@ struct KeyAction {
 // Default switch actions
 constexpr KeyAction SWITCH_ACTIONS[NUM_SWITCHES] = {
     {ACTION_KEYBOARD, 0, KEY_RETURN, "", ""},
-    {ACTION_KEYBOARD, 0, 'B', "", ""},
-    {ACTION_KEYBOARD, 0, 'C', "", ""},
-    {ACTION_KEYBOARD, 0, 'D', "", ""},
-    {ACTION_KEYBOARD, 0, 'E', "", ""},
-    {ACTION_KEYBOARD, 0, 'F', "", ""},
+    {ACTION_KEYBOARD, 0, 'b', "", ""},
+    {ACTION_KEYBOARD, 0, 'c', "", ""},
+    {ACTION_KEYBOARD, 0, 'd', "", ""},
+    {ACTION_KEYBOARD, 0, 'e', "", ""},
+    {ACTION_KEYBOARD, 0, 'f', "", ""},
 };

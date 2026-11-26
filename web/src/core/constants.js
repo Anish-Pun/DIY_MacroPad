@@ -14,7 +14,8 @@ export const MODIFIERS = [
   { label: 'Alt', value: 0x82 },
 ]
 
-const alpha = Array.from({ length: 26 }, (_, i) => ({ label: String.fromCharCode(65 + i), value: 65 + i }))
+// Lowercase codes: the BLE keyboard adds Shift for uppercase ASCII (Ctrl+C would become Ctrl+Shift+C)
+const alpha = Array.from({ length: 26 }, (_, i) => ({ label: String.fromCharCode(65 + i), value: 97 + i }))
 const digits = Array.from({ length: 10 }, (_, i) => ({ label: String(i), value: 48 + i }))
 const funcs = Array.from({ length: 12 }, (_, i) => ({ label: `F${i + 1}`, value: 0xC2 + i }))
 
@@ -39,6 +40,9 @@ export const MEDIA_KEYS = [
   { label: 'Prev Track', value: 32 },
   { label: 'Stop', value: 64 },
 ]
+
+// Action tabs the firmware can run; the others are "coming soon" and must not change the key
+export const SUPPORTED_ACTIONS = ['keyboard', 'app']
 
 export const ACTION_NUMBERS = {
   keyboard: 0,

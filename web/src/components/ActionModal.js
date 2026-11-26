@@ -1,4 +1,4 @@
-import { ACTION_TYPES, ACTION_NUMBERS, MODIFIERS, KEYS, MEDIA_KEYS } from '../core/constants.js'
+import { ACTION_TYPES, ACTION_NUMBERS, SUPPORTED_ACTIONS, MODIFIERS, KEYS, MEDIA_KEYS } from '../core/constants.js'
 import { findIdx, optionsHtml } from '../core/utils.js'
 import { refreshKeyCard } from './KeyCard.js'
 import * as Lucide from 'lucide'
@@ -26,6 +26,9 @@ const APP_ICONS = [
 export function openActionEditor(index, keymap) {
   const sw = keymap[index]
   const currentIcon = sw.icon || ''
+  // Open on the tab matching the key's saved action, not always Keyboard
+  const currentTab = Object.keys(ACTION_NUMBERS).find(id => ACTION_NUMBERS[id] === (sw.type || 0)) || 'keyboard'
+  const panelClass = id => `action-panel${id === currentTab ? ' active' : ''}`
 
   const overlay = document.createElement('div')
   overlay.className = 'overlay'
@@ -44,7 +47,7 @@ export function openActionEditor(index, keymap) {
       <div class="modal-tabs-wrap">
         <div class="action-tabs" id="actionTabs">
           ${ACTION_TYPES.map((t, i) => `
-            <button class="action-tab${i === 0 ? ' active' : ''}" data-tab="${t.id}">
+            <button class="action-tab${t.id === currentTab ? ' active' : ''}" data-tab="${t.id}">
               <i data-lucide="${t.icon}" width="13" height="13"></i>
               ${t.label}
             </button>
@@ -54,7 +57,7 @@ export function openActionEditor(index, keymap) {
 
       <div class="modal-body">
 
-        <div class="action-panel active" data-panel="keyboard">
+        <div class="${panelClass('keyboard')}" data-panel="keyboard">
           <div class="modal-field">
             <label>Modifier</label>
             <select id="editMod">
@@ -69,7 +72,7 @@ export function openActionEditor(index, keymap) {
           </div>
         </div>
 
-        <div class="action-panel" data-panel="media">
+        <div class="${panelClass('media')}" data-panel="media">
           <div class="modal-field">
             <label>Action</label>
             <select id="editMedia">
@@ -81,7 +84,7 @@ export function openActionEditor(index, keymap) {
           <p class="modal-note">Media keys require firmware support (coming soon).</p>
         </div>
 
-        <div class="action-panel" data-panel="text">
+        <div class="${panelClass('text')}" data-panel="text">
           <div class="placeholder-panel">
             <i data-lucide="TextCursorInput" width="36" height="36"></i>
             <span class="placeholder-title">Text Macros</span>
@@ -90,15 +93,15 @@ export function openActionEditor(index, keymap) {
           </div>
         </div>
 
-        <div class="action-panel" data-panel="app">
+        <div class="${panelClass('app')}" data-panel="app">
           <div class="modal-field">
             <label>App Command</label>
-            <input type="text" id="editAppCmd" value="${sw.text || ''}" placeholder="e.g. calc, chrome, spotify">
+            <input type="text" id="editAppCmd" value="${escapeAttr(sw.text || '')}" placeholder="e.g. calc, chrome, spotify">
           </div>
           <p class="modal-note">Presses Win+R, types the command, and presses Enter.</p>
         </div>
 
-        <div class="action-panel" data-panel="discord">
+        <div class="${panelClass('discord')}" data-panel="discord">
           <div class="placeholder-panel">
             <i data-lucide="Headphones" width="36" height="36"></i>
             <span class="placeholder-title">Discord Actions</span>
@@ -226,8 +229,9 @@ function attachModalEvents(overlay, index, keymap) {
   document.getElementById('applyBtn').addEventListener('click', () => {
     const activeTab = document.querySelector('.action-tab.active')
     const tabId = activeTab.dataset.tab
-    const type = ACTION_NUMBERS[tabId]
-    keymap[index].type = type
+
+    // "Coming soon" tabs only apply the icon; the key keeps its current action
+    if (SUPPORTED_ACTIONS.includes(tabId)) keymap[index].type = ACTION_NUMBERS[tabId]
 
     if (tabId === 'keyboard') {
       const modEl = document.getElementById('editMod')
@@ -259,4 +263,8 @@ function attachModalEvents(overlay, index, keymap) {
     }
     Lucide.createIcons({ icons: Lucide.icons, attrs: { 'stroke-width': 2 } })
   }
+}
+
+function escapeAttr(str) {
+  return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
