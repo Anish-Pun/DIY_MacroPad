@@ -69,6 +69,17 @@ export function renderDevicePage(status, keymap) {
         <p class="pin-map-hint">Each key connects its GPIO pin to GND. To test without a switch,
           briefly touch the pin to GND with a jumper wire.</p>
       </div>
+
+      <div class="danger-zone">
+        <div>
+          <div class="danger-zone-title">Reset all keys</div>
+          <div class="danger-zone-desc">Restore the default keymap on the board. Your current keys are replaced.</div>
+        </div>
+        <button class="btn btn-danger" id="resetBtn">
+          <i data-lucide="RotateCcw" width="14" height="14"></i>
+          Reset to defaults
+        </button>
+      </div>
     </div>
   `
 }

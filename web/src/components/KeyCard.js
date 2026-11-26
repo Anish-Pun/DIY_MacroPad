@@ -1,89 +1,54 @@
-import { KEYS } from '../core/constants.js'
-import { escapeHtml, isAssigned } from '../core/utils.js'
+import {
+  escapeHtml, isAssigned, actionSummary, displayName, iconHtml,
+  findShortcutPreset, findAppPreset,
+} from '../core/utils.js'
 
-const POSITION_ICONS = ['MicOff', 'Volume2', 'Volume1', 'Globe', 'Headphones', 'Zap']
-
-const APP_ICONS = {
-  1: 'Volume2', 2: 'Volume1', 4: 'VolumeX', 8: 'Play',
-  16: 'SkipForward', 32: 'SkipBack', 64: 'Square',
-  0x20: 'Space', 0xB0: 'CornerDownLeft', 0xB1: 'XCircle',
-  0xB2: 'Delete', 0xB3: 'ArrowRightToLine', 0xD4: 'Trash2',
+const KEY_ICONS = {
+  0x20: 'Space', 0xB0: 'CornerDownLeft', 0xB1: 'CircleX', 0xB2: 'Delete', 0xB3: 'ArrowRightToLine',
+  0xD4: 'Trash2', 0xDA: 'ArrowUp', 0xD9: 'ArrowDown', 0xD8: 'ArrowLeft', 0xD7: 'ArrowRight',
+  0xCE: 'Camera',
 }
 
-function hasSpecificIcon(value) {
-  return !!(APP_ICONS[value] || (value >= 0xC2 && value <= 0xCD))
-}
-
-function specificIcon(value) {
-  if (APP_ICONS[value]) return APP_ICONS[value]
-  if (value >= 0xC2 && value <= 0xCD) return 'FunctionSquare'
-  return ''
-}
-
-function keyLabel(value) {
-  const k = KEYS.find(k => k.value === value)
-  return k ? k.label : ''
-}
-
-function isImageIcon(icon) {
-  return icon && (icon.startsWith('data:image/') || icon.startsWith('app:'))
-}
-
-function iconSrc(icon) {
-  if (icon.startsWith('app:')) return `/icons/${icon.slice(4)}.svg`
-  return icon
+// Icon used when the user hasn't picked one
+export function autoIcon(sw) {
+  if ((sw.type || 0) === 1) return findAppPreset(sw.text)?.icon || 'AppWindow'
+  const preset = findShortcutPreset(sw.mod || 0, sw.key || 0)
+  if (preset) return preset.icon
+  if (KEY_ICONS[sw.key]) return KEY_ICONS[sw.key]
+  if ((sw.key >= 0xC2 && sw.key <= 0xCD) || (sw.key >= 0xF0 && sw.key <= 0xFB)) return 'SquareFunction'
+  return 'Keyboard'
 }
 
 export function renderKeyCard(sw, index) {
-  const t = sw.type || 0
-  const isEmpty = !isAssigned(sw)
-  const customIcon = sw.icon
-  const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
-  let label
-  if (isEmpty) label = 'Empty'
-  else if (t === 1 && sw.text) label = sw.text
-  else label = keyLabel(sw.key) || '—'
-
-  return `
-    <div class="app-tile ${isEmpty ? 'empty' : ''}" data-index="${index}">
-      <div class="app-tile-inner">
-        <div class="app-tile-icon">
-          ${isImageIcon(icon)
-            ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
-            : `<i data-lucide="${icon}" width="40" height="40"></i>`}
+  if (!isAssigned(sw)) {
+    return `
+      <button class="app-tile empty" data-index="${index}" title="Key ${index + 1}: not assigned">
+        <span class="app-tile-num">${index + 1}</span>
+        <div class="app-tile-inner">
+          <div class="app-tile-icon"><i data-lucide="Plus" width="40" height="40"></i></div>
+          <span class="app-tile-label">Assign key</span>
         </div>
-        <span class="app-tile-label">${escapeHtml(label)}</span>
+      </button>
+    `
+  }
+
+  const name = displayName(sw)
+  const summary = actionSummary(sw)
+  const hint = summary && summary !== name ? summary : ''
+  return `
+    <button class="app-tile" data-index="${index}" title="Key ${index + 1}: ${escapeHtml(name)}${hint ? ` (${escapeHtml(hint)})` : ''}">
+      <span class="app-tile-num">${index + 1}</span>
+      <div class="app-tile-inner">
+        <div class="app-tile-icon">${iconHtml(sw.icon || autoIcon(sw), 40)}</div>
+        <span class="app-tile-label">${escapeHtml(name)}</span>
+        ${hint ? `<span class="app-tile-hint">${escapeHtml(hint)}</span>` : ''}
       </div>
-    </div>
+    </button>
   `
 }
 
-export function attachKeyCardEvents(keymap, openEditor) {
+export function attachKeyCardEvents(onOpen) {
   document.querySelectorAll('.app-tile').forEach(el => {
-    el.addEventListener('click', () => {
-      const i = parseInt(el.dataset.index)
-      openEditor(i, keymap)
-    })
+    el.addEventListener('click', () => onOpen(parseInt(el.dataset.index)))
   })
-}
-
-export function refreshKeyCard(index, sw) {
-  const el = document.querySelector(`.app-tile[data-index="${index}"]`)
-  if (!el) return
-  const t = sw.type || 0
-  const isEmpty = !isAssigned(sw)
-  const customIcon = sw.icon
-  const icon = isEmpty ? 'Plus' : customIcon || (t === 1 ? 'Terminal' : (hasSpecificIcon(sw.key) ? specificIcon(sw.key) : POSITION_ICONS[index]))
-  let label
-  if (isEmpty) label = 'Empty'
-  else if (t === 1 && sw.text) label = sw.text
-  else label = keyLabel(sw.key) || '—'
-  el.className = `app-tile ${isEmpty ? 'empty' : ''}`
-
-  const iconWrap = el.querySelector('.app-tile-icon')
-  iconWrap.innerHTML = isImageIcon(icon)
-    ? `<img src="${iconSrc(icon)}" width="40" height="40" alt="">`
-    : `<i data-lucide="${icon}" width="40" height="40"></i>`
-
-  el.querySelector('.app-tile-label').textContent = label
 }

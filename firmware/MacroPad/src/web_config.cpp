@@ -15,6 +15,21 @@ static BleHid* g_ble = nullptr;
 static const char* NVS_NS = "macropad";
 static const char* NVS_KEY = "keymap";
 
+// Keymap layout before labels were added (v0.2.0 and older), for migrating NVS
+struct KeyActionV1 {
+  uint8_t action_type;
+  uint8_t modifier;
+  uint8_t key_code;
+  char icon[MAX_ICON_LEN];
+  char text[MAX_TEXT_LEN];
+};
+
+// Older keymaps stored one modifier as a key code (KEY_LEFT_CTRL..KEY_RIGHT_GUI)
+static uint8_t normalize_mod(uint8_t mod) {
+  if (mod >= KEY_LEFT_CTRL && mod <= KEY_RIGHT_GUI) return 1 << ((mod - KEY_LEFT_CTRL) % 4);
+  return mod & 0x0F;
+}
+
 // BLE Keyboard adds Shift for uppercase ASCII, so letters are stored lowercase
 // (Ctrl+'C' would otherwise be sent as Ctrl+Shift+C).
 static uint8_t normalize_key(uint8_t code) {
@@ -33,12 +48,28 @@ static void load_from_nvs() {
   size_t sz = prefs.getBytesLength(NVS_KEY);
   if (sz == sizeof(g_keymap)) {
     prefs.getBytes(NVS_KEY, g_keymap, sizeof(g_keymap));
-    for (KeyAction& action : g_keymap) action.key_code = normalize_key(action.key_code);
     Serial.println("Keymap loaded from NVS");
+  } else if (sz == sizeof(KeyActionV1) * NUM_SWITCHES) {
+    KeyActionV1 old[NUM_SWITCHES];
+    prefs.getBytes(NVS_KEY, old, sizeof(old));
+    for (size_t i = 0; i < NUM_SWITCHES; i++) {
+      g_keymap[i].action_type = old[i].action_type;
+      g_keymap[i].modifier = old[i].modifier;
+      g_keymap[i].key_code = old[i].key_code;
+      memcpy(g_keymap[i].icon, old[i].icon, MAX_ICON_LEN);
+      memcpy(g_keymap[i].text, old[i].text, MAX_TEXT_LEN);
+      g_keymap[i].label[0] = '\0';
+    }
+    Serial.println("Keymap migrated from older format");
   } else {
     Serial.println("No saved keymap in NVS, using defaults");
   }
   prefs.end();
+
+  for (KeyAction& action : g_keymap) {
+    action.modifier = normalize_mod(action.modifier);
+    action.key_code = normalize_key(action.key_code);
+  }
 }
 
 static void send_cors() {
@@ -78,6 +109,7 @@ static void handle_api_get() {
     sw["key"] = g_keymap[i].key_code;
     sw["icon"] = g_keymap[i].icon;
     sw["text"] = g_keymap[i].text;
+    sw["label"] = g_keymap[i].label;
   }
   String json;
   serializeJson(doc, json);
@@ -105,10 +137,11 @@ static void handle_api_save() {
     KeyAction& action = g_keymap[i++];
     uint8_t type = sw["type"] | ACTION_KEYBOARD;
     action.action_type = type <= ACTION_DISCORD ? type : ACTION_KEYBOARD;
-    action.modifier = sw["mod"] | 0;
+    action.modifier = normalize_mod(sw["mod"] | 0);
     action.key_code = normalize_key(sw["key"] | 0);
     strlcpy(action.icon, sw["icon"] | "", MAX_ICON_LEN);
     strlcpy(action.text, sw["text"] | "", MAX_TEXT_LEN);
+    strlcpy(action.label, sw["label"] | "", MAX_LABEL_LEN);
   }
   save_to_nvs();
   server.send(200, "application/json", "{\"status\":\"ok\"}");

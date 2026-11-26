@@ -17,7 +17,7 @@ void SwitchActions::press(size_t index) {
     switch (action.action_type) {
         case ACTION_APP: {
             // Win+R → type text → Enter
-            uint8_t mod = action.modifier ? action.modifier : KEY_LEFT_GUI;
+            uint8_t mod = action.modifier ? action.modifier : MOD_WIN;
             uint8_t key = action.key_code ? action.key_code : 'r';
             ble_.send_keypress(mod, key);
             delay(300);

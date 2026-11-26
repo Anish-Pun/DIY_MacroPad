@@ -14,19 +14,19 @@ bool BleHid::is_connected() {
     return keyboard_.isConnected();
 }
 
-void BleHid::send_key_down(uint8_t modifier, uint8_t key_code) {
-    if (modifier != 0) {
-        keyboard_.press(modifier);
+void BleHid::send_key_down(uint8_t modifiers, uint8_t key_code) {
+    for (uint8_t bit = 0; bit < 4; ++bit) {
+        if (modifiers & (1 << bit)) keyboard_.press(KEY_LEFT_CTRL + bit);
     }
-    keyboard_.press(key_code);
+    if (key_code != 0) keyboard_.press(key_code);
 }
 
 void BleHid::send_key_up() {
     keyboard_.releaseAll();
 }
 
-void BleHid::send_keypress(uint8_t modifier, uint8_t key_code) {
-    send_key_down(modifier, key_code);
+void BleHid::send_keypress(uint8_t modifiers, uint8_t key_code) {
+    send_key_down(modifiers, key_code);
     delay(10);
     send_key_up();
 }
