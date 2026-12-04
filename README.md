@@ -1,51 +1,142 @@
 # DIY MacroPad
 
-A customizable macro keypad built with an ESP32 development module and mechanical key switches. Each key can be programmed to execute custom actions like keyboard shortcuts, media controls, application launches, and more.
+A 6-key wireless macro pad built on an ESP32. It connects to your PC as a
+**Bluetooth keyboard**, and you set up what each key does from a **web dashboard
+served by the pad itself**: no app to install, no drivers.
+
+- **Shortcuts:** any key or combo, like `Ctrl + C`, `Win + Shift + S`, `F13`
+- **Open apps and websites:** Discord, Spotify, Chrome, `calc`, `https://youtube.com`, …
+- **Record a shortcut** by pressing it on your keyboard, or pick from presets
+- **Custom names and icons** per key
+- **Saved on the pad** (flash memory), so the keys keep working after a reboot
+  and look the same from any browser
+
+## How it works
+
+```
+ 6 key switches ──▶ ESP32 ──Bluetooth (BLE HID)──▶ PC types the shortcut
+                      │
+                      └── WiFi ──▶ http://<pad-ip>/  web dashboard to edit keys
+```
+
+The ESP32 joins your home WiFi and serves the dashboard on port 80. Changes
+are saved to the ESP32's flash right away.
 
 ## Hardware
 
-- **MCU:** ESP32 Dev Module (ESP-WROOM-32 or similar)
-- **Switches:** Mechanical key switches (MX-compatible)
-- **Connectivity:** USB (HID), Bluetooth (optional), WiFi
-- **Expansion:** I/O pins available for RGB LEDs, OLED display, rotary encoders
+| Part | Notes |
+|------|-------|
+| ESP32 Dev Module (ESP-WROOM-32) | Any 30/38-pin ESP32 devkit with a CH340 or CP2102 USB chip |
+| 6 × MX-style key switches | Plus keycaps |
+| Wire | Each switch connects one GPIO to GND, no diodes or resistors needed |
+| 3D-printed case | See [docs/hardware.md](docs/hardware.md) |
 
-## Features
+### Wiring
 
-- Programmable key mappings via firmware
-- Multiple layers / profiles
-- HID keyboard emulation over USB
-- Over-the-air (OTA) firmware updates
-- Configurable via web interface or serial commands
+Each key connects its GPIO to **GND**. The firmware uses the ESP32's internal
+pull-ups, so a pressed key reads LOW.
 
-## Getting Started
+| Key | GPIO |
+|-----|------|
+| 1 | 14 |
+| 2 | 32 |
+| 3 | 33 |
+| 4 | 25 |
+| 5 | 26 |
+| 6 | 27 |
 
-### Prerequisites
+To change pins, edit `SWITCH_PINS` in
+[firmware/MacroPad/src/config.h](firmware/MacroPad/src/config.h). The
+dashboard's **Device** page always shows the pins the firmware is using.
 
-- [PlatformIO](https://platformio.org/) or [Arduino IDE](https://www.arduino.cc/en/software)
-- ESP32 board support installed
+## Setup
 
-### Building
+### 1. Install the tools
 
-1. Clone this repo
-2. Open the project in PlatformIO or Arduino IDE
-3. Select your ESP32 board
-4. Build and upload
+- [VS Code](https://code.visualstudio.com/) with the
+  [PlatformIO extension](https://platformio.org/install/ide?install=vscode)
+- [Node.js](https://nodejs.org/) 20.19 or newer (the build uses it to bundle the dashboard)
 
-### Pin Configuration
+### 2. Add your WiFi
 
-Edit `src/config.h` (or equivalent) to set your GPIO-to-switch matrix mapping. Default wiring:
+Copy the example file and fill in your network:
 
-| Row | GPIO Pin |
-|-----|----------|
-| R0  | GPIO32   |
-| R1  | GPIO33   |
-| R2  | GPIO25   |
-| R3  | GPIO26   |
+```
+firmware/MacroPad/src/wifi_config.example.h  →  firmware/MacroPad/src/wifi_config.h
+```
 
-| Col | GPIO Pin |
-|-----|----------|
-| C0  | GPIO13   |
-| C1  | GPIO14   |
-| C2  | GPIO27   |
-| C3  | GPIO15   |
+```cpp
+#define WIFI_SSID "your_home_wifi_ssid"
+#define WIFI_PASS "your_home_wifi_password"
+```
 
+`wifi_config.h` is gitignored, so your password never gets committed. The
+ESP32 only supports **2.4 GHz** WiFi.
+
+### 3. Build and flash
+
+1. Open the `firmware/MacroPad` folder in VS Code.
+2. Plug in the ESP32 and click **Upload** (→) in the PlatformIO toolbar.
+   Every build bundles the dashboard automatically (and runs `npm ci` the first time).
+3. If the upload says *"Failed to connect to ESP32"*, put the board in
+   download mode: hold **BOOT**, tap **EN**, release **BOOT**, then upload again.
+4. When it's done, press **EN** to restart the board.
+
+Open the **Serial Monitor** (115200 baud) to see the pad's IP address:
+
+```
+WiFi connected
+IP: http://192.168.1.50
+```
+
+### 4. Pair and configure
+
+1. On your PC, open Bluetooth settings and pair **MacroPad**.
+2. Open the IP address from the serial monitor in a browser.
+3. Click a key, choose what it should do, and close the dialog. It saves instantly.
+
+## Using the dashboard
+
+- **Dashboard** shows your 6 keys. Click one to change it.
+  - **Shortcut:** click *Record* and press the combo on your keyboard, or set
+    modifiers and a key by hand, or pick a preset (Copy, Paste, Screenshot, Discord mute, …).
+  - **Open app:** type what you'd type in Windows' *Run* box (`Win + R`):
+    an app name (`calc`, `notepad`, `wt`), a protocol (`discord://`, `spotify:`)
+    or a website (`youtube.com` becomes `https://youtube.com`).
+  - Give the key a name and an icon. Built-in icons are saved on the pad;
+    an uploaded image (up to 300 KB) is saved only in that browser.
+- **Device** shows Bluetooth and WiFi status, firmware version, uptime,
+  the key wiring, and a button to reset all keys to defaults.
+
+> **Open app** works on Windows: the pad presses `Win + R`, types the command
+> and presses Enter.
+
+## Project layout
+
+```
+firmware/MacroPad/     ESP32 firmware (PlatformIO, Arduino core)
+  src/config.h           pins, timings, default keys
+  src/main.cpp           key scanning and debouncing
+  src/actions.cpp        what a key press sends (shortcut / open app)
+  src/ble.cpp            Bluetooth keyboard
+  src/web_config.cpp     WiFi, web server, REST API, keymap storage (NVS)
+  scripts/embed_web.py   builds web/ and embeds it into the firmware
+web/                   Dashboard (Vite + vanilla JS + Lucide icons)
+hardware/              Bottom tray for the 3D-printed case
+docs/                  Hardware and development notes
+```
+
+## More docs
+
+- [docs/hardware.md](docs/hardware.md): case, printing, assembly, free GPIOs
+  for LEDs and other add-ons
+- [docs/development.md](docs/development.md): dashboard dev server, REST API,
+  firmware structure, and how to add a new action type
+
+## Roadmap
+
+- [ ] Media keys (volume, play/pause, next/previous)
+- [ ] Type text (saved phrases)
+- [ ] LEDs / RGB under the keys
+- [ ] Hold several keys at once (right now releasing any key releases all)
+- [ ] Optional password for the dashboard

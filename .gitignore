@@ -1,3 +1,4 @@
+# PlatformIO
 .pio
 .pioenvs
 .piolibdeps
@@ -5,18 +6,21 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
-__pycache__
-*.pyc
-.agentlog.md
 .vscode/settings.json
 
-# Old location (moved to firmware/)
-/MacroPad/
-
+# Python
+__pycache__
+*.pyc
 
 # Build outputs
 web/dist/
-desktop-app/
+
+# Original case model (not ours to share)
+hardware/Stream Deck.stl
+
+# Local tools
+.claude/
+.agentlog.md
 
 # OS files
 Thumbs.db
