@@ -99,7 +99,7 @@ export const SHORTCUT_PRESETS = [
 export const APP_PRESETS = [
   { name: 'Chrome', icon: 'app:chrome', cmd: 'chrome' },
   { name: 'Spotify', icon: 'app:spotify', cmd: 'spotify:' },
-  { name: 'Discord', icon: 'app:discord', cmd: 'discord' },
+  { name: 'Discord', icon: 'app:discord', cmd: 'discord://' },
   { name: 'Calculator', icon: 'Calculator', cmd: 'calc' },
   { name: 'Notepad', icon: 'NotebookPen', cmd: 'notepad' },
   { name: 'Explorer', icon: 'FolderOpen', cmd: 'explorer' },

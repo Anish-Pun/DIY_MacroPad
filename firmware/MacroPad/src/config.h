@@ -3,13 +3,14 @@
 #include <BleKeyboard.h>
 #include <cstdint>
 
-constexpr const char* FIRMWARE_VERSION = "0.3.0";
+constexpr const char* FIRMWARE_VERSION = "0.3.1";
 
 constexpr size_t NUM_SWITCHES = 6;
 constexpr uint8_t SWITCH_PINS[NUM_SWITCHES] = {33, 32, 25, 26, 27, 14};
 
 constexpr unsigned long DEBOUNCE_MS = 10;
 constexpr unsigned long SCAN_INTERVAL_MS = 5;
+constexpr unsigned long RUN_DIALOG_WAIT_MS = 600;  // Win+R until the Run box accepts typing
 
 constexpr size_t MAX_ICON_LEN = 32;
 constexpr size_t MAX_TEXT_LEN = 64;

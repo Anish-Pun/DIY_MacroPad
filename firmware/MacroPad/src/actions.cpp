@@ -20,10 +20,10 @@ void SwitchActions::press(size_t index) {
             uint8_t mod = action.modifier ? action.modifier : MOD_WIN;
             uint8_t key = action.key_code ? action.key_code : 'r';
             ble_.send_keypress(mod, key);
-            delay(300);
+            delay(RUN_DIALOG_WAIT_MS);  // the Run box must be open, or the first letters are lost
             if (strlen(action.text) > 0) {
                 ble_.send_string(action.text);
-                delay(50);
+                delay(150);
                 ble_.send_keypress(0, KEY_RETURN);
             }
             Serial.print("APP   gpio=");

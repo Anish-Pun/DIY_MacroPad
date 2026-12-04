@@ -26,6 +26,16 @@ function eventMods(e) {
   return (e.ctrlKey ? 0x01 : 0) | (e.shiftKey ? 0x02 : 0) | (e.altKey ? 0x04 : 0) | (e.metaKey ? 0x08 : 0)
 }
 
+// "youtube.com" -> "https://youtube.com" (the Run box needs the full link); leaves apps and protocols alone
+const RUN_FILE_EXT = /\.(exe|bat|cmd|msc|cpl|lnk|ps1|vbs)$/i
+export function normalizeAppCommand(cmd) {
+  const text = cmd.trim()
+  const looksLikeWebsite = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(text) && !RUN_FILE_EXT.test(text)
+  if (!looksLikeWebsite) return text
+  // Local devices (like this MacroPad) usually only serve plain http
+  return /^\d{1,3}(\.\d{1,3}){3}([:/]|$)/.test(text) ? `http://${text}` : `https://${text}`
+}
+
 function keycaps(parts) {
   return parts.map(p => `<kbd class="keycap">${escapeHtml(p)}</kbd>`).join('<span class="keycap-plus">+</span>')
 }
@@ -111,8 +121,9 @@ export function openActionEditor(index, sw, { onSave }) {
         <section class="assign-panel" data-panel="app">
           <label class="field-label" for="appCmd">App or website</label>
           <input id="appCmd" class="field-input" maxlength="${MAX_TEXT_LEN}" autocomplete="off" spellcheck="false"
-            placeholder="calc, notepad, spotify: or https://…" value="${escapeHtml(draft.text)}">
-          <p class="field-hint">Opens through Win + R, so anything that works in the Run box works here.</p>
+            placeholder="calc, notepad, discord:// or youtube.com" value="${escapeHtml(draft.text)}">
+          <p class="field-hint">Opens through Win + R. Use an app name (calc, chrome), a link type (spotify:, discord://)
+            or a website address (youtube.com). A name on its own like "youtube" won't work.</p>
 
           <div class="preset-head">Popular apps</div>
           <div class="preset-grid">
@@ -315,7 +326,7 @@ export function openActionEditor(index, sw, { onSave }) {
       }
       commit({ type: ACTION_NUMBERS.keyboard, mod: draft.mod, key: draft.key, text: '', label, icon: draft.icon })
     } else {
-      const text = draft.text.trim()
+      const text = normalizeAppCommand(draft.text)
       if (!text) {
         showError('Type an app name or link, or pick a popular app.')
         $('#appCmd').focus()
