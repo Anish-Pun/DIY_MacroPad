@@ -20,6 +20,7 @@ hardware/Stream Deck.stl
 
 # Local tools
 .claude/
+Agents/
 .agentlog.md
 
 # OS files
