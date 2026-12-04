@@ -6,7 +6,7 @@
 constexpr const char* FIRMWARE_VERSION = "0.3.1";
 
 constexpr size_t NUM_SWITCHES = 6;
-constexpr uint8_t SWITCH_PINS[NUM_SWITCHES] = {33, 32, 25, 26, 27, 14};
+constexpr uint8_t SWITCH_PINS[NUM_SWITCHES] = {14, 32, 33, 25, 26, 27};
 
 constexpr unsigned long DEBOUNCE_MS = 10;
 constexpr unsigned long SCAN_INTERVAL_MS = 5;
