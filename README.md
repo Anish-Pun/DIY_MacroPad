@@ -36,6 +36,8 @@ are saved to the ESP32's flash right away.
 Each key connects its GPIO to **GND**. The firmware uses the ESP32's internal
 pull-ups, so a pressed key reads LOW.
 
+<img src="hardware/schematic.png" alt="Wiring schematic" width="500">
+
 | Key | GPIO |
 |-----|------|
 | 1 | 14 |
@@ -48,6 +50,15 @@ pull-ups, so a pressed key reads LOW.
 To change pins, edit `SWITCH_PINS` in
 [firmware/MacroPad/src/config.h](firmware/MacroPad/src/config.h). The
 dashboard's **Device** page always shows the pins the firmware is using.
+
+### Case
+
+Two 3D-printed parts: a taller bottom tray (left) that makes room for the
+ESP32, and the top shell (right) that holds the six switches.
+
+<img src="hardware/case.png" alt="The two case parts" width="400">
+
+Sizes, print settings and assembly are in [docs/hardware.md](docs/hardware.md).
 
 ## Setup
 
@@ -122,7 +133,7 @@ firmware/MacroPad/     ESP32 firmware (PlatformIO, Arduino core)
   src/web_config.cpp     WiFi, web server, REST API, keymap storage (NVS)
   scripts/embed_web.py   builds web/ and embeds it into the firmware
 web/                   Dashboard (Vite + vanilla JS + Lucide icons)
-hardware/              Bottom tray for the 3D-printed case
+hardware/              Pictures of the schematic and the case
 docs/                  Hardware and development notes
 ```
 

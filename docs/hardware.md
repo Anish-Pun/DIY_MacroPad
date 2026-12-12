@@ -26,6 +26,8 @@ firmware turns on the ESP32's internal pull-up on each pin.
 | 5 | 26 |
 | 6 | 27 |
 
+<img src="../hardware/schematic.png" alt="Wiring schematic" width="500">
+
 The pins are set in `SWITCH_PINS` in
 [firmware/MacroPad/src/config.h](../firmware/MacroPad/src/config.h).
 
@@ -53,13 +55,16 @@ and power them from 5V (VIN). Keep the total brightness low when powered from US
 
 The top shell comes from an existing 6-key case design that isn't included
 in this repo. Its original bottom plate leaves too little room for an ESP32
-devkit on a perfboard: the top shell sits about 15 mm too high. This repo has
-a replacement bottom part that fixes that.
+devkit on a perfboard: the top shell sits about 15 mm too high. A taller
+bottom tray fixes that. The 3D files aren't in this repo, the sizes are below.
+
+<img src="../hardware/case.png" alt="Bottom tray (left) and top shell (right)" width="400">
+
+*Left: the new bottom tray. Right: the top shell.*
 
 ### Bottom tray
 
-[hardware/bottom_tray.stl](../hardware/bottom_tray.stl) replaces the
-original bottom plate.
+The tray replaces the original bottom plate.
 
 - 78 × 65.16 mm, the same footprint as the top shell, so the sides are flush
 - 2 mm floor, 4.5 mm walls, 16 mm of extra height inside
