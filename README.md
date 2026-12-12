@@ -1,6 +1,6 @@
 # DIY MacroPad
 
-A 6-key wireless macro pad built on an ESP32. It connects to your PC as a
+A 6-key macro pad built on an ESP32, powered over USB. It connects to your PC as a
 **Bluetooth keyboard**, and you set up what each key does from a **web dashboard
 served by the pad itself**: no app to install, no drivers.
 
